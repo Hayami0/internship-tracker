@@ -136,7 +136,7 @@ application also deletes its history.
 
 | Page | Address | Purpose |
 |---|---|---|
-| Login | `/login` | Visitors can see only this page and Register |
+| Login | `/login` | Visitors can see only this page and Register. Both have the watching eyes and the mini game |
 | Register | `/register` | New account, needs an invite code |
 | Dashboard | `/` | Counts, response rate, needs attention |
 | Applications | `/applications` | Search, filter, sort, quick status change |
