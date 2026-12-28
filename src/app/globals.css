@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* The colours of the "Waiting line" design. Change them here only. */
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff;
+  --ink: #1e1428;
+  --muted: #5e5569;
+  --line: #8d8398;
+  --brand: #5a2a82;
+  --brand-text: #5a2a82;
+  --danger: #b3261e;
+  --no-response: #c25700;
+  --got-response: #0a66b7;
+  --declined: #6c7280;
+  --accepted: #00794f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1a1024;
+    --ink: #f5eefb;
+    --muted: #bfb0cc;
+    --line: #85749a;
+    --brand-text: #cfa8f0;
+    --danger: #ffb4ab;
+    --no-response: #ffa552;
+    --got-response: #6fb9ff;
+    --declined: #a9afbc;
+    --accepted: #55d3a0;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-danger: var(--danger);
+  --color-no-response: var(--no-response);
+  --color-got-response: var(--got-response);
+  --color-declined: var(--declined);
+  --color-accepted: var(--accepted);
+  --font-sans: var(--font-overpass), system-ui, sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-text);
+  outline-offset: 2px;
+}
+
+.bg-brand :focus-visible {
+  outline-color: #ffffff;
+}
