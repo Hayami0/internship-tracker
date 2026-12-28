@@ -1,0 +1,140 @@
+# Internship tracker: design
+
+Status: waiting for approval (Milestone 1). No code, database or website exists yet.
+
+## 1. What we are building and why
+
+A private website for one student. It records every internship application and
+shows, within 5 seconds of opening, where they applied, who replied, and who
+needs a follow-up.
+
+**Not building:** multiple users, automatic email reading, AI features, job
+scraping, payments.
+
+**It would be a failure if** another person could read the data, if adding an
+application felt slow, or if it cost money.
+
+## 2. How the parts fit together
+
+```
+ You (phone or laptop)
+        |
+        |  1. open the site, log in
+        v
+ Next.js website, hosted on Vercel      <- draws the pages, checks you are logged in
+        |
+        |  2. asks for your applications, sending proof of login
+        v
+ Supabase                               <- checks the login proof
+        |
+        |  3. Row Level Security: "is this row yours?"
+        v
+ PostgreSQL database                    <- returns only your rows
+```
+
+There are two separate locks: the website refuses visitors who are not logged
+in, and the database refuses them again. If one has a bug, the other still
+protects the data.
+
+## 3. Approaches considered
+
+| Approach | Good | Bad |
+|---|---|---|
+| **Next.js + Supabase + Vercel (chosen)** | Works on phone and laptop, real login, free, widely used technology | Supabase pauses quiet free projects |
+| Data saved only in the browser | Simplest, no accounts | Lost if the browser is cleared, does not sync to the phone |
+| Google Sheets as the database | Easy to look at | Weak privacy rules, slow, teaches little about databases |
+
+## 4. Database design
+
+A **table** is like one spreadsheet tab. We need two.
+
+### `applications`: one row per internship
+
+| Column | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | uuid | auto | Unique ID for the row (primary key) |
+| `user_id` | uuid | auto | Who owns it. The security rule uses this |
+| `company` | text, 1-120 characters | yes | Company name |
+| `position` | text, 1-120 characters | yes | Role applied for |
+| `date_applied` | date | yes | Date you applied |
+| `status` | one of 4 values | yes | Starts as `no_response` |
+| `location` | text | no | City or office |
+| `work_type` | `on_site`, `hybrid`, `remote` | no | How you would work |
+| `allowance` | text | no | Text, so "RM1,200/month" or "unpaid" both work |
+| `source` | text | no | Where you found it |
+| `job_link` | text, must start with http:// or https:// | no | Job advert |
+| `contact_name`, `contact_email` | text | no | Person to follow up with |
+| `interview_date` | date | no | Next interview |
+| `follow_up_date` | date | no | When to chase them |
+| `notes` | text | no | Anything else |
+| `created_at`, `updated_at` | timestamp | auto | Record keeping |
+
+Status values: `no_response`, `got_response`, `declined`, `accepted`.
+
+### `status_history`: one row per status change
+
+| Column | Type | Meaning |
+|---|---|---|
+| `id` | uuid | Unique ID |
+| `application_id` | uuid | Which application (foreign key) |
+| `user_id` | uuid | Owner |
+| `status` | one of the 4 values | The new status |
+| `changed_at` | timestamp | When it changed |
+
+One application has many history rows: a **one-to-many relationship**. The
+database writes history itself, using a **trigger** (a small rule that runs
+automatically when a row changes), so the website cannot forget. Deleting an
+application also deletes its history.
+
+### Security rules
+
+- Row Level Security is on for both tables.
+- `applications`: a logged-in user can view, add, edit and delete rows only
+  where `user_id` is their own ID.
+- `status_history`: the owner can only read it. Only the trigger writes.
+- Visitors who are not logged in get no access to either table.
+- Public sign-up is off. The owner creates the one account in Supabase.
+
+## 5. Rules for the numbers
+
+- **Response rate** = applications whose status is not No Response, divided by
+  all applications. With no applications it shows "-", not 0%.
+- **Needs attention** shows an application when any of these is true:
+  - it is No Response and was sent more than 14 days ago
+  - its follow-up date is today or earlier, and it is not Declined or Accepted
+  - its interview date is today or later, and it is not Declined or Accepted
+- These are calculated each time, not stored, so they cannot become outdated.
+- "Today" is the date on the device being used.
+
+## 6. Pages
+
+| Page | Address | Purpose |
+|---|---|---|
+| Login | `/login` | The only page visitors can see |
+| Dashboard | `/` | Counts, response rate, needs attention |
+| Applications | `/applications` | Search, filter, sort, quick status change |
+| Add | `/applications/new` | Form; only 3 things to fill in, status is preset |
+| Details | `/applications/[id]` | Everything, status history, delete |
+| Edit | `/applications/[id]/edit` | Same form, filled in |
+| CSV export | `/export` | Downloads the backup, login required |
+| Daily job | `/api/keep-alive` | Called by Vercel once a day |
+
+## 7. Risks
+
+| Risk | What we do |
+|---|---|
+| Supabase pauses after a quiet week | A daily job makes a few small queries. This lowers the risk but is **not guaranteed**. A paused project can be resumed for up to 1 year |
+| Data loss: do not rely on automatic backups on the free plan | CSV export button |
+| Someone calls the daily job address | It needs a secret password, and returns no personal data |
+| A company name starting with `=` could run as a formula when the CSV is opened in Excel | The export makes such text harmless |
+
+## 8. Milestones
+
+1. **Design (this document) and visual direction**
+2. Project setup, database, security rules, login
+3. Add, view, edit, delete
+4. Dashboard, search, filters, status history
+5. Visual polish, phone layout, dark mode
+6. CSV export, daily job, security review, going live
+
+A detailed step-by-step build plan is written after this design is approved.
