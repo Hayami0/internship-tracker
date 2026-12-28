@@ -42,6 +42,16 @@ type FollowUpRow = {
   created_at: string;
 };
 
+export type SavedJobRow = {
+  id: string;
+  user_id: string;
+  company: string;
+  position: string;
+  job_link: string | null;
+  closes_on: string | null;
+  created_at: string;
+};
+
 type SettingsRow = { user_id: string; weekly_goal: number | null };
 
 export type Invite = {
@@ -90,6 +100,12 @@ export type Database = {
           },
         ];
       };
+      saved_jobs: {
+        Row: SavedJobRow;
+        Insert: Partial<SavedJobRow> & Pick<SavedJobRow, "company" | "position">;
+        Update: Partial<SavedJobRow>;
+        Relationships: [];
+      };
       settings: {
         Row: SettingsRow;
         Insert: Partial<SettingsRow>;
@@ -100,6 +116,8 @@ export type Database = {
     Views: Record<never, never>;
     Functions: {
       keep_alive: { Args: never; Returns: string };
+      // Empty when the saved job is already gone.
+      apply_to_saved_job: { Args: { job: string; applied: string }; Returns: string | null };
       is_owner: { Args: never; Returns: boolean };
       create_invite: { Args: never; Returns: string };
       list_invites: { Args: never; Returns: Invite[] };

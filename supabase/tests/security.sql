@@ -236,6 +236,76 @@ begin
   assert (select count(*) from public.follow_ups) = 0, 'follow-ups are deleted with the application';
 end $$;
 
+-- ===== To-apply list =====
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+insert into public.saved_jobs (id, company, position, job_link, closes_on) values
+  ('00000000-0000-4000-8000-0000000000c1', 'Saved', 'Intern', 'https://saved.example', current_date + 3),
+  ('00000000-0000-4000-8000-0000000000c2', 'Later', 'Intern', null, null);
+
+do $$
+begin
+  begin
+    update public.saved_jobs set user_id = '00000000-0000-4000-8000-00000000000b';
+    raise exception 'FAILED: gave a saved job to someone else';
+  exception when insufficient_privilege then null; end;
+  begin
+    update public.saved_jobs set job_link = 'javascript:alert(1)';
+    raise exception 'FAILED: unsafe link was accepted';
+  exception when check_violation then null; end;
+end $$;
+
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
+do $$
+declare n int;
+begin
+  assert (select count(*) from public.saved_jobs) = 0, 'another person must not see saved jobs';
+  update public.saved_jobs set company = 'x';
+  get diagnostics n = row_count;
+  assert n = 0, 'nor edit them';
+  delete from public.saved_jobs;
+  get diagnostics n = row_count;
+  assert n = 0, 'nor delete them';
+  assert public.apply_to_saved_job('00000000-0000-4000-8000-0000000000c1', current_date) is null, 'nor take them';
+  begin
+    insert into public.saved_jobs (user_id, company, position)
+    values ('00000000-0000-4000-8000-00000000000a', 'x', 'x');
+    raise exception 'FAILED: added a saved job for someone else';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+set local role anon;
+do $$
+begin
+  begin
+    perform 1 from public.saved_jobs;
+    raise exception 'FAILED: visitor could read saved jobs';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.apply_to_saved_job('00000000-0000-4000-8000-0000000000c1', current_date);
+    raise exception 'FAILED: visitor could move a saved job';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+do $$
+declare app uuid;
+begin
+  begin
+    perform public.apply_to_saved_job('00000000-0000-4000-8000-0000000000c1', null);
+    raise exception 'FAILED: applied without a date';
+  exception when not_null_violation then null; end;
+  assert (select count(*) from public.saved_jobs) = 2, 'when moving fails, nothing is lost';
+  app := public.apply_to_saved_job('00000000-0000-4000-8000-0000000000c1', current_date);
+  assert (select company = 'Saved' and job_link = 'https://saved.example' and status = 'no_response'
+    and date_applied = current_date from public.applications where id = app), 'it becomes a normal application';
+  assert (select count(*) from public.status_history where application_id = app) = 1, 'with its first status';
+  assert (select count(*) from public.saved_jobs) = 1, 'and leaves the to-apply list';
+  assert public.apply_to_saved_job('00000000-0000-4000-8000-0000000000c1', current_date) is null, 'a second click adds nothing';
+  assert (select count(*) from public.applications) = 1, 'really nothing';
+end $$;
+
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
 
 -- ===== Invite codes =====

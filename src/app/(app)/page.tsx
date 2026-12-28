@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const { supabase } = await requireUser();
-  const [{ data, error: applicationsError }, settings] = await Promise.all([
+  const [{ data, error: applicationsError }, settings, saved] = await Promise.all([
     supabase
       .from("applications")
       .select(
@@ -15,13 +15,15 @@ export default async function DashboardPage() {
       .order("created_at", { ascending: false })
       .order("changed_at", { referencedTable: "status_history" }),
     supabase.from("settings").select("weekly_goal").maybeSingle(),
+    supabase.from("saved_jobs").select("id, company, position, closes_on, created_at"),
   ]);
-  const error = applicationsError ?? settings.error;
+  const error = applicationsError ?? settings.error ?? saved.error;
   if (error) throw new Error("Could not load the dashboard", { cause: error });
 
   return (
     <DashboardView
       rows={data ?? []}
+      savedJobs={saved.data ?? []}
       goal={settings.data?.weekly_goal ?? null}
       serverToday={new Date().toISOString().slice(0, 10)}
     />

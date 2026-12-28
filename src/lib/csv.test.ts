@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { applicationsToCsv, csvCell, type ExportRow } from "./csv";
+import { applicationsToCsv, csvCell, savedJobsToCsv, type ExportRow } from "./csv";
 
 const row: ExportRow = {
   id: "1",
@@ -63,4 +63,21 @@ test("one heading line and one line per application", () => {
 
 test("no applications still gives the headings", () => {
   expect(applicationsToCsv([]).split("\r\n")).toHaveLength(2);
+});
+
+test("the to-apply list has its own backup", () => {
+  const saved = {
+    id: "1",
+    user_id: "owner",
+    company: "=Kite",
+    position: "Intern",
+    job_link: null,
+    closes_on: "2027-01-05",
+    created_at: "2026-12-05T03:00:00+00:00",
+  };
+  expect(savedJobsToCsv([saved]).slice(1).split("\r\n")).toEqual([
+    '"Company","Position","Closing date","Job link"',
+    `"'=Kite","Intern","2027-01-05",""`,
+    "",
+  ]);
 });

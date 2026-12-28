@@ -1,12 +1,14 @@
 import { STATUS_LABELS, WORK_TYPE_LABELS, type Application } from "./applications";
-import type { ApplicationStatus } from "./database.types";
+import type { ApplicationStatus, SavedJobRow } from "./database.types";
 
 export type ExportRow = Application & {
   status_history: { status: ApplicationStatus; changed_at: string }[];
   follow_ups: { sent_on: string }[];
 };
 
-const COLUMNS: [heading: string, value: (row: ExportRow) => string | null][] = [
+type Columns<Row> = [heading: string, value: (row: Row) => string | null][];
+
+const COLUMNS: Columns<ExportRow> = [
   ["Company", (row) => row.company],
   ["Position", (row) => row.position],
   ["Date applied", (row) => row.date_applied],
@@ -25,10 +27,31 @@ const COLUMNS: [heading: string, value: (row: ExportRow) => string | null][] = [
   ["Follow-ups sent", (row) => row.follow_ups.map((f) => f.sent_on).sort().join("; ")],
 ];
 
-export function applicationsToCsv(rows: ExportRow[]): string {
+const SAVED_COLUMNS: Columns<SavedJobRow> = [
+  ["Company", (row) => row.company],
+  ["Position", (row) => row.position],
+  ["Closing date", (row) => row.closes_on],
+  ["Job link", (row) => row.job_link],
+];
+
+export const applicationsToCsv = (rows: ExportRow[]) => toCsv(COLUMNS, rows);
+export const savedJobsToCsv = (rows: SavedJobRow[]) => toCsv(SAVED_COLUMNS, rows);
+
+export function csvDownload(csv: string, name: string): Response {
+  const today = new Date().toISOString().slice(0, 10);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${name}-${today}.csv"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+}
+
+function toCsv<Row>(columns: Columns<Row>, rows: Row[]): string {
   const lines = [
-    COLUMNS.map(([heading]) => csvCell(heading)),
-    ...rows.map((row) => COLUMNS.map(([, value]) => csvCell(value(row)))),
+    columns.map(([heading]) => csvCell(heading)),
+    ...rows.map((row) => columns.map(([, value]) => csvCell(value(row)))),
   ];
   // The invisible first character tells Excel the file is UTF-8, so é and 你 work.
   return "\uFEFF" + lines.map((cells) => cells.join(",") + "\r\n").join("");

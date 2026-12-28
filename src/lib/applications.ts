@@ -62,9 +62,15 @@ export function isId(value: string): boolean {
   return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 }
 
-export function readForm(form: FormData): FormValues {
-  const values: FormValues = {};
-  for (const field of FIELDS) {
+export const readForm = (form: FormData): FormValues => readFields(form, FIELDS);
+
+// Takes only the named fields out of a form, as tidy text.
+export function readFields<Name extends string>(
+  form: FormData,
+  names: readonly Name[],
+): Partial<Record<Name, string>> {
+  const values: Partial<Record<Name, string>> = {};
+  for (const field of names) {
     const value = form.get(field);
     // Browsers send line breaks as \r\n. \0 cannot be stored in the database.
     if (typeof value === "string") {
@@ -150,7 +156,7 @@ export function parseApplication(
 
 // Accepts "company.com/jobs" by adding https://. Refuses anything that is not
 // a normal web address, because "javascript:" links can run code when clicked.
-function cleanLink(value: string): string | null {
+export function cleanLink(value: string): string | null {
   const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(value) && !/^[^/:]+\.[^/:]+:\d/.test(value);
   const link = hasScheme ? value : `https://${value}`;
   try {

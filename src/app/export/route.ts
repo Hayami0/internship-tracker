@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth";
-import { applicationsToCsv, type ExportRow } from "@/lib/csv";
+import { applicationsToCsv, csvDownload, type ExportRow } from "@/lib/csv";
 
 // Supabase returns at most 1,000 rows at once, so read page by page.
 const PAGE = 500;
@@ -25,12 +25,5 @@ export async function GET() {
     if (data.length < PAGE) break;
   }
 
-  const today = new Date().toISOString().slice(0, 10);
-  return new Response(applicationsToCsv(rows), {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="internship-applications-${today}.csv"`,
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return csvDownload(applicationsToCsv(rows), "internship-applications");
 }

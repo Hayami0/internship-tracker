@@ -46,7 +46,7 @@ protects the data.
 
 ## 4. Database design
 
-A **table** is like one spreadsheet tab. We need four.
+A **table** is like one spreadsheet tab. We need five.
 
 ### `applications`: one row per internship
 
@@ -93,12 +93,20 @@ application also deletes its history.
   of the last, and one for somebody else's application.
 - `settings`: `user_id`, `weekly_goal` (1 to 50). One row per person.
 
+### `saved_jobs` (Milestone 8)
+
+Internships you have not applied for yet: `id`, `user_id`, `company`,
+`position`, `job_link`, `closes_on`, `created_at`. A separate table on purpose,
+so they cannot end up in the response rate. The database function
+`apply_to_saved_job` moves one into `applications` in a single step.
+
 ### Security rules
 
 - Row Level Security is on for every table.
 - `applications`: a logged-in user can view, add, edit and delete rows only
   where `user_id` is their own ID.
 - `status_history`: the owner can only read it. Only the trigger writes.
+- `saved_jobs`: view, add, edit and delete your own.
 - `follow_ups`: view, add and delete your own. `settings`: view, add and edit
   your own.
 - Visitors who are not logged in get no access to any table.
@@ -140,11 +148,13 @@ application also deletes its history.
 | Register | `/register` | New account, needs an invite code |
 | Dashboard | `/` | Counts, response rate, needs attention |
 | Applications | `/applications` | Search, filter, sort, quick status change |
+| To apply | `/applications/to-apply` | Saved for later, closing soonest first. Has its own add and edit page |
 | Add | `/applications/new` | Form; only 3 things to fill in, status is preset |
 | Details | `/applications/[id]` | Everything, status history, delete |
 | Edit | `/applications/[id]/edit` | Same form, filled in |
 | Profile | `/profile` | Documents, and invite codes for the owner |
 | CSV export | `/export` | Downloads the backup, login required |
+| CSV export | `/export/to-apply` | The same for the to-apply list |
 | Daily job | `/api/keep-alive` | Called by Vercel once a day |
 
 ## 7. Risks
