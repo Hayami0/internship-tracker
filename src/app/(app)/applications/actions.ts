@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   isId,
+  isStatus,
   parseApplication,
   readForm,
   type FieldErrors,
@@ -73,6 +74,27 @@ export async function updateApplication(
 
   revalidatePath("/", "layout");
   redirect(`/applications/${id}`);
+}
+
+export async function changeStatus(id: string, form: FormData): Promise<{ message?: string }> {
+  const { supabase } = await requireUser();
+  const status = form.get("status");
+  if (!isId(id) || !isStatus(status)) return { message: "Choose a status from the list." };
+
+  // The database adds the new status to the history by itself.
+  const { data, error } = await supabase
+    .from("applications")
+    .update({ status })
+    .eq("id", id)
+    .select("id");
+  if (error) {
+    console.error("changeStatus", error.code, error.message);
+    return { message: "Could not change the status. Try again." };
+  }
+  if (data.length === 0) return { message: GONE };
+
+  revalidatePath("/", "layout");
+  return {};
 }
 
 export async function deleteApplication(id: string): Promise<{ message?: string }> {

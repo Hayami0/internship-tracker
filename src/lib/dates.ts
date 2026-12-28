@@ -28,3 +28,21 @@ export function localToday(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+const DAY = 24 * 60 * 60 * 1000;
+const toTime = (value: string) => Date.parse(`${value}T00:00:00Z`);
+
+// Whole days from one date to another. Negative if "to" is earlier.
+export function daysBetween(from: string, to: string): number {
+  return Math.round((toTime(to) - toTime(from)) / DAY);
+}
+
+export function addDays(value: string, days: number): string {
+  return new Date(toTime(value) + days * DAY).toISOString().slice(0, 10);
+}
+
+// The calendar date of a moment in time, in the given time zone.
+// The Swedish format happens to be exactly "2026-12-28".
+export function dateOf(moment: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date(moment));
+}

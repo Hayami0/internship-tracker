@@ -16,6 +16,10 @@ export const WORK_TYPE_LABELS: Record<WorkType, string> = {
   remote: "Remote",
 };
 
+export function isStatus(value: unknown): value is ApplicationStatus {
+  return typeof value === "string" && Object.hasOwn(STATUS_LABELS, value);
+}
+
 // Every field a person can fill in. Anything else sent with the form, such as
 // user_id, is ignored.
 const FIELDS = [
@@ -103,7 +107,7 @@ export function parseApplication(
   }
 
   const status = values.status || "no_response";
-  if (!Object.hasOwn(STATUS_LABELS, status)) errors.status = "Choose a status from the list.";
+  if (!isStatus(status)) errors.status = "Choose a status from the list.";
   if (values.work_type && !Object.hasOwn(WORK_TYPE_LABELS, values.work_type)) {
     errors.work_type = "Choose a work type from the list.";
   }

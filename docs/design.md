@@ -105,6 +105,10 @@ application also deletes its history.
   - its interview date is today or later, and it is not Declined or Accepted
 - These are calculated each time, not stored, so they cannot become outdated.
 - "Today" is the date on the device being used.
+- On the dashboard, a line ends on the day the status last changed here. If an
+  application was added after the reply came, the reply date is unknown and no
+  number of days is shown.
+- The dashboard chart shows at most the last 180 days and the next 60 days.
 
 ## 6. Pages
 

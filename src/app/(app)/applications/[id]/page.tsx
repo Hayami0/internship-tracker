@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageBody, PageHeader } from "@/components/page-header";
-import { StatusBadge } from "@/components/status-badge";
+import { StatusChanger } from "@/components/status-changer";
 import { WORK_TYPE_LABELS } from "@/lib/applications";
 import { formatDate } from "@/lib/dates";
 import { getApplication } from "@/lib/get-application";
 import { DeleteButton } from "./delete-button";
+import { StatusHistory } from "./status-history";
 
 export const metadata: Metadata = { title: "Application" };
 
@@ -50,10 +51,9 @@ export default async function ApplicationPage({ params }: PageProps<"/applicatio
       </PageHeader>
       <PageBody>
         <div className="flex flex-wrap items-center justify-between gap-5">
-          <p className="text-xl">
-            <span className="sr-only">Status: </span>
-            <StatusBadge status={a.status} />
-          </p>
+          <div className="text-xl">
+            <StatusChanger id={a.id} company={a.company} status={a.status} />
+          </div>
           <div className="flex flex-wrap gap-3">
             <Link
               href={`/applications/${a.id}/edit`}
@@ -81,6 +81,10 @@ export default async function ApplicationPage({ params }: PageProps<"/applicatio
             <p className="mt-2 text-lg wrap-anywhere whitespace-pre-wrap">{a.notes}</p>
           </section>
         )}
+        <StatusHistory
+          changes={a.status_history}
+          serverToday={new Date().toISOString().slice(0, 10)}
+        />
       </PageBody>
     </>
   );
