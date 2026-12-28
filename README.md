@@ -1,4 +1,6 @@
-# Internship tracker
+# InternLine
+
+An internship tracker. The repository and web address keep the older name.
 
 A private website for tracking internship applications. One owner, no sign-up.
 

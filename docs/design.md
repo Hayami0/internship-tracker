@@ -1,4 +1,4 @@
-# Internship tracker: design
+# InternLine (internship tracker): design
 
 Status: approved. Chosen look: design 2, Waiting line.
 

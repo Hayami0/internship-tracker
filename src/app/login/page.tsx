@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Logo } from "@/components/logo";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Log in" };
@@ -16,7 +17,7 @@ export default function LoginPage() {
   return (
     <main className="flex flex-1 flex-col md:flex-row">
       <div className="flex flex-col justify-between gap-5 bg-brand px-5 py-7 text-white md:w-3/5 md:p-14">
-        <p className="text-lg font-bold">Internship tracker</p>
+        <Logo />
         <div aria-hidden="true" className="hidden space-y-8 md:block">
           {LINES.map(([start, end], i) => (
             <div key={i} className="relative h-6">

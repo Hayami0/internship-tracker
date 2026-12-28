@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { logOut } from "@/app/login/actions";
+import { Logo } from "./logo";
 
 const PAGES = [
   { name: "Dashboard", href: "/" },
@@ -18,8 +19,12 @@ export function PageHeader({ active, title, children }: Props) {
   return (
     <header className="bg-brand px-5 pt-5 pb-7 text-white md:pb-9 md:px-14">
       <div className="mx-auto max-w-6xl">
-        <div className="flex items-start justify-between gap-3">
-          <nav aria-label="Main" className="relative flex gap-4 min-[380px]:gap-7 md:gap-14">
+        {/* On a phone the menu moves to its own row, under the logo. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-4 md:flex-nowrap md:justify-start md:gap-x-14">
+          <Link href="/" aria-label="InternLine home" className="inline-flex min-h-11 items-center">
+            <Logo />
+          </Link>
+          <nav aria-label="Main" className="relative order-last flex gap-7 md:order-none md:gap-14">
             <span aria-hidden="true" className="absolute top-[13px] right-0 left-1 h-1 bg-white" />
             {PAGES.map((page) => (
               <Link
@@ -36,10 +41,10 @@ export function PageHeader({ active, title, children }: Props) {
               </Link>
             ))}
           </nav>
-          <form action={logOut}>
+          <form action={logOut} className="md:ml-auto">
             <button
               type="submit"
-              className="min-h-11 rounded-full border-2 border-white px-3 pt-1 font-bold whitespace-nowrap min-[380px]:px-4 md:px-5"
+              className="min-h-11 rounded-full border-2 border-white px-4 pt-1 font-bold whitespace-nowrap md:px-5"
             >
               Log out
             </button>

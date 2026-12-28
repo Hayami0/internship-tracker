@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
+import { SuggestInput } from "@/components/suggest-input";
 import {
   STATUS_LABELS,
   WORK_TYPE_LABELS,
@@ -10,10 +11,13 @@ import {
   type FormValues,
 } from "@/lib/applications";
 import { localToday } from "@/lib/dates";
+import { COMPANIES, LOCATIONS, POSITIONS } from "@/lib/suggestions";
 import type { FormState } from "./actions";
 
 const box =
   "mt-1 block min-h-12 w-full rounded-lg border-2 border-line bg-paper px-3 py-2.5 text-base text-ink focus-visible:border-brand-text aria-invalid:border-danger";
+
+const PICK_OR_TYPE = "Pick one or type your own";
 
 const noSubscription = () => () => {};
 
@@ -59,8 +63,22 @@ export function ApplicationForm({ save, saved, submitLabel, cancelHref }: Props)
       className="max-w-3xl space-y-10"
     >
       <div className="grid gap-5 md:grid-cols-2">
-        <TextField {...shared} name="company" label="Company" required />
-        <TextField {...shared} name="position" label="Position" required />
+        <TextField
+          {...shared}
+          name="company"
+          label="Company"
+          hint={PICK_OR_TYPE}
+          ideas={COMPANIES}
+          required
+        />
+        <TextField
+          {...shared}
+          name="position"
+          label="Position"
+          hint={PICK_OR_TYPE}
+          ideas={POSITIONS}
+          required
+        />
         <TextField {...shared} name="date_applied" label="Date applied" type="date" required />
         <SelectField
           {...shared}
@@ -73,7 +91,13 @@ export function ApplicationForm({ save, saved, submitLabel, cancelHref }: Props)
       </div>
 
       <Section title="The job">
-        <TextField {...shared} name="location" label="Location" />
+        <TextField
+          {...shared}
+          name="location"
+          label="Location"
+          hint={PICK_OR_TYPE}
+          ideas={LOCATIONS}
+        />
         <SelectField
           {...shared}
           key={`work-${state.attempt}`}
@@ -153,8 +177,10 @@ function TextField({
   required,
   type = "text",
   inputMode,
+  ideas,
 }: FieldProps & {
   hint?: string;
+  ideas?: string[];
   required?: boolean;
   type?: "text" | "date";
   inputMode?: "url" | "email";
@@ -162,24 +188,25 @@ function TextField({
   const describedBy = [hint && `${name}-hint`, errors[name] && `${name}-error`]
     .filter(Boolean)
     .join(" ");
+  const input = {
+    id: name,
+    name,
+    type,
+    inputMode,
+    autoComplete: "off",
+    autoCapitalize: inputMode ? "none" : undefined,
+    "aria-required": required,
+    defaultValue: values[name],
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": describedBy || undefined,
+    className: box,
+  };
   return (
     <div>
       <label htmlFor={name} className="font-bold">
         {label}
       </label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        inputMode={inputMode}
-        autoComplete="off"
-        autoCapitalize={inputMode ? "none" : undefined}
-        aria-required={required}
-        defaultValue={values[name]}
-        aria-invalid={errors[name] ? true : undefined}
-        aria-describedby={describedBy || undefined}
-        className={box}
-      />
+      {ideas ? <SuggestInput {...input} label={label} ideas={ideas} /> : <input {...input} />}
       {hint && (
         <p id={`${name}-hint`} className="mt-1 text-muted">
           {hint}

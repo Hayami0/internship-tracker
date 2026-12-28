@@ -7,7 +7,7 @@ import "./globals.css";
 const overpass = Overpass({ variable: "--font-overpass", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Internship tracker", template: "%s | Internship tracker" },
+  title: { default: "InternLine", template: "%s | InternLine" },
   robots: { index: false, follow: false },
 };
 
