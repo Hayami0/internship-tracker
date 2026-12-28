@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { BEFORE_APPLYING, SAFETY, countDone } from "@/lib/checks";
 import type { SavedJobRow } from "@/lib/database.types";
 import { formatDate, localToday } from "@/lib/dates";
 import { closingText, sortJobs } from "@/lib/saved-jobs";
@@ -50,6 +51,11 @@ function JobRow({ job, today }: { job: Job; today: string }) {
       <div className="min-w-0">
         <p className="text-lg font-bold wrap-anywhere">{job.company}</p>
         <p className="text-muted wrap-anywhere">{job.position}</p>
+        {job.checks.includes("payment_asked") ? (
+          <p className="font-bold text-danger">They asked for payment. Do not pay.</p>
+        ) : (
+          <p className="text-muted">{countDone(job.checks, [...BEFORE_APPLYING, ...SAFETY])}</p>
+        )}
         {job.job_link && (
           <a
             href={job.job_link}
@@ -82,7 +88,7 @@ function JobRow({ job, today }: { job: Job; today: string }) {
           href={`/applications/to-apply/${job.id}`}
           className="inline-flex min-h-12 items-center pt-1 font-bold underline"
         >
-          Edit
+          Check and edit
           <span className="sr-only"> {job.company}</span>
         </Link>
       </div>

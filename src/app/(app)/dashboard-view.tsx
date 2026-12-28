@@ -9,6 +9,7 @@ import type { ApplicationStatus } from "@/lib/database.types";
 import type { ListedJob } from "@/lib/saved-jobs";
 import { useClock } from "@/lib/use-clock";
 import { ClosingSoon } from "./closing-soon";
+import { PlacementDeadline } from "./placement-deadline";
 import { WaitingLines } from "./waiting-lines";
 import { WeeklyGoal } from "./weekly-goal";
 
@@ -16,10 +17,11 @@ type Props = {
   rows: DashboardRow[];
   savedJobs: ListedJob[];
   goal: number | null;
+  deadline: string | null;
   serverToday: string;
 };
 
-export function DashboardView({ rows, savedJobs, goal, serverToday }: Props) {
+export function DashboardView({ rows, savedJobs, goal, deadline, serverToday }: Props) {
   const { today, timeZone } = useClock(serverToday);
   const dashboard = buildDashboard(rows, today, timeZone);
   const { attention, others, axis } = dashboard;
@@ -36,12 +38,18 @@ export function DashboardView({ rows, savedJobs, goal, serverToday }: Props) {
               Add the first internship you applied for. You only need the company, the position and
               the date.
             </p>
+            <div className="mt-10">
+              <PlacementDeadline deadline={deadline} today={today} />
+            </div>
             <ClosingSoon jobs={savedJobs} today={today} />
           </>
         ) : (
           <>
             <Numbers dashboard={dashboard} />
-            <WeeklyGoal goal={goal} dates={rows.map((row) => row.date_applied)} today={today} />
+            <div className="mt-10 grid gap-x-12 gap-y-10 lg:grid-cols-2">
+              <WeeklyGoal goal={goal} dates={rows.map((row) => row.date_applied)} today={today} />
+              <PlacementDeadline deadline={deadline} today={today} />
+            </div>
             <ClosingSoon jobs={savedJobs} today={today} />
             <section className="mt-10">
               <h2 className="text-2xl font-extrabold">Needs attention</h2>

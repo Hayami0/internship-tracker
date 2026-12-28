@@ -91,7 +91,8 @@ application also deletes its history.
 - `follow_ups`: `id`, `application_id`, `user_id`, `sent_on`, `created_at`. One
   row per follow-up you sent. A trigger refuses a third one, one within 7 days
   of the last, and one for somebody else's application.
-- `settings`: `user_id`, `weekly_goal` (1 to 50). One row per person.
+- `settings`: `user_id`, `weekly_goal` (1 to 50), `placement_deadline` (added in
+  Milestone 9). One row per person.
 
 ### `saved_jobs` (Milestone 8)
 
@@ -99,6 +100,12 @@ Internships you have not applied for yet: `id`, `user_id`, `company`,
 `position`, `job_link`, `closes_on`, `created_at`. A separate table on purpose,
 so they cannot end up in the response rate. The database function
 `apply_to_saved_job` moves one into `applications` in a single step.
+
+### `checks` on `applications` and `saved_jobs` (Milestone 9)
+
+A list with the names of the ticked boxes, such as `{ssm,phone}`. The database
+accepts only the ten known names, and never `no_payment` together with
+`payment_asked`. The names are explained in `src/lib/checks.ts`.
 
 ### Security rules
 

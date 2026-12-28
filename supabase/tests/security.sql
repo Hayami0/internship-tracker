@@ -194,6 +194,9 @@ begin
     update public.settings set weekly_goal = 0;
     raise exception 'FAILED: a goal of 0 was accepted';
   exception when check_violation then null; end;
+  insert into public.settings (placement_deadline) values (current_date + 30)
+  on conflict (user_id) do update set placement_deadline = excluded.placement_deadline;
+  assert (select weekly_goal = 4 and placement_deadline = current_date + 30 from public.settings), 'saving the deadline keeps the goal';
 end $$;
 
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
@@ -205,7 +208,7 @@ begin
   delete from public.follow_ups;
   get diagnostics n = row_count;
   assert n = 0, 'another person must not delete follow-ups';
-  update public.settings set weekly_goal = 1;
+  update public.settings set weekly_goal = 1, placement_deadline = null;
   get diagnostics n = row_count;
   assert n = 0, 'another person must not change the goal';
   begin
@@ -255,12 +258,25 @@ begin
   exception when check_violation then null; end;
 end $$;
 
+do $$
+declare bad text;
+begin
+  foreach bad in array array['{unknown}', '{no_payment,payment_asked}', '{NULL}',
+    '{ssm,ssm,ssm,ssm,ssm,ssm,ssm,ssm,ssm,ssm,ssm}'] loop
+    begin
+      update public.saved_jobs set checks = bad::text[];
+      raise exception 'FAILED: strange checks were accepted: %', bad;
+    exception when check_violation then null; end;
+  end loop;
+  update public.saved_jobs set checks = '{resume,payment_asked}';
+end $$;
+
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
 do $$
 declare n int;
 begin
   assert (select count(*) from public.saved_jobs) = 0, 'another person must not see saved jobs';
-  update public.saved_jobs set company = 'x';
+  update public.saved_jobs set company = 'x', checks = '{}';
   get diagnostics n = row_count;
   assert n = 0, 'nor edit them';
   delete from public.saved_jobs;
@@ -299,7 +315,7 @@ begin
   assert (select count(*) from public.saved_jobs) = 2, 'when moving fails, nothing is lost';
   app := public.apply_to_saved_job('00000000-0000-4000-8000-0000000000c1', current_date);
   assert (select company = 'Saved' and job_link = 'https://saved.example' and status = 'no_response'
-    and date_applied = current_date from public.applications where id = app), 'it becomes a normal application';
+    and date_applied = current_date and checks = '{resume,payment_asked}' from public.applications where id = app), 'it becomes a normal application';
   assert (select count(*) from public.status_history where application_id = app) = 1, 'with its first status';
   assert (select count(*) from public.saved_jobs) = 1, 'and leaves the to-apply list';
   assert public.apply_to_saved_job('00000000-0000-4000-8000-0000000000c1', current_date) is null, 'a second click adds nothing';

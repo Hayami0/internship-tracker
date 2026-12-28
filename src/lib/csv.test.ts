@@ -17,6 +17,7 @@ const row: ExportRow = {
   contact_email: null,
   interview_date: "2027-01-02",
   follow_up_date: null,
+  checks: ["ssm", "no_payment"],
   notes: "First line\nSecond line 你好",
   created_at: "2026-12-05T03:00:00+00:00",
   updated_at: "2026-12-14T03:00:00+00:00",
@@ -52,10 +53,10 @@ test("one heading line and one line per application", () => {
   expect(csv.startsWith("\uFEFF")).toBe(true);
   const [heading, ...lines] = csv.slice(1).split("\r\n");
   expect(heading).toBe(
-    '"Company","Position","Date applied","Status","Location","Work type","Allowance","Where found","Job link","Contact name","Contact email","Interview date","Follow-up date","Notes","Status history (UTC)","Follow-ups sent"',
+    '"Company","Position","Date applied","Status","Location","Work type","Allowance","Where found","Job link","Contact name","Contact email","Interview date","Follow-up date","Notes","Status history (UTC)","Follow-ups sent","Checks"',
   );
   expect(lines).toEqual([
-    '"Kite, ""and"" Co","Intern","2026-12-05","Got Response","","On-site","RM1,200/month","","https://kite.example/jobs","","","2027-01-02","","First line\nSecond line 你好","2026-12-05 03:00 No Response; 2026-12-14 03:00 Got Response","2026-12-12; 2026-12-20"',
+    '"Kite, ""and"" Co","Intern","2026-12-05","Got Response","","On-site","RM1,200/month","","https://kite.example/jobs","","","2027-01-02","","First line\nSecond line 你好","2026-12-05 03:00 No Response; 2026-12-14 03:00 Got Response","2026-12-12; 2026-12-20","Company found in SSM; No payment asked"',
     "",
   ]);
   expect(csv).not.toContain("owner");
@@ -73,11 +74,12 @@ test("the to-apply list has its own backup", () => {
     position: "Intern",
     job_link: null,
     closes_on: "2027-01-05",
+    checks: [],
     created_at: "2026-12-05T03:00:00+00:00",
   };
   expect(savedJobsToCsv([saved]).slice(1).split("\r\n")).toEqual([
-    '"Company","Position","Closing date","Job link"',
-    `"'=Kite","Intern","2027-01-05",""`,
+    '"Company","Position","Closing date","Job link","Checks"',
+    `"'=Kite","Intern","2027-01-05","",""`,
     "",
   ]);
 });

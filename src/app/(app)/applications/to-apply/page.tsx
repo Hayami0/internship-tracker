@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "To apply" };
 export default async function ToApplyPage() {
   const { supabase } = await requireUser();
   const [{ data, error }, applications] = await Promise.all([
-    supabase.from("saved_jobs").select("id, company, position, job_link, closes_on, created_at"),
+    supabase.from("saved_jobs").select("id, company, position, job_link, closes_on, checks, created_at"),
     supabase.from("applications").select("id", { count: "exact", head: true }),
   ]);
   if (error) throw new Error("Could not load the to-apply list", { cause: error });

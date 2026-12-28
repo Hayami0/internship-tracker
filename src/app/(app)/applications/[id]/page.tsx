@@ -5,6 +5,7 @@ import { StatusChanger } from "@/components/status-changer";
 import { WORK_TYPE_LABELS } from "@/lib/applications";
 import { formatDate } from "@/lib/dates";
 import { getApplication } from "@/lib/get-application";
+import { Checks } from "../checks";
 import { DeleteButton } from "./delete-button";
 import { FollowUp } from "./follow-up";
 import { StatusHistory } from "./status-history";
@@ -85,6 +86,15 @@ export default async function ApplicationPage({
               ),
           )}
         </dl>
+        {/* A declined one needs no more checks, unless payment was asked. */}
+        {(a.status !== "declined" || a.checks.includes("payment_asked")) && (
+          <Checks
+            target="applications"
+            id={a.id}
+            checks={a.checks}
+            before={a.status === "got_response" || a.status === "accepted" ? "accepting" : null}
+          />
+        )}
         {a.notes && (
           <section className="mt-10 max-w-prose">
             <h2 className="text-xl font-extrabold">Notes</h2>

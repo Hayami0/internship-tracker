@@ -1,4 +1,5 @@
 import { STATUS_LABELS, WORK_TYPE_LABELS, type Application } from "./applications";
+import { describeChecks } from "./checks";
 import type { ApplicationStatus, SavedJobRow } from "./database.types";
 
 export type ExportRow = Application & {
@@ -25,6 +26,7 @@ const COLUMNS: Columns<ExportRow> = [
   ["Notes", (row) => row.notes],
   ["Status history (UTC)", (row) => describeHistory(row.status_history)],
   ["Follow-ups sent", (row) => row.follow_ups.map((f) => f.sent_on).sort().join("; ")],
+  ["Checks", (row) => describeChecks(row.checks)],
 ];
 
 const SAVED_COLUMNS: Columns<SavedJobRow> = [
@@ -32,6 +34,7 @@ const SAVED_COLUMNS: Columns<SavedJobRow> = [
   ["Position", (row) => row.position],
   ["Closing date", (row) => row.closes_on],
   ["Job link", (row) => row.job_link],
+  ["Checks", (row) => describeChecks(row.checks)],
 ];
 
 export const applicationsToCsv = (rows: ExportRow[]) => toCsv(COLUMNS, rows);

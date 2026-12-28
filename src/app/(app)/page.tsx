@@ -14,7 +14,7 @@ export default async function DashboardPage() {
       )
       .order("created_at", { ascending: false })
       .order("changed_at", { referencedTable: "status_history" }),
-    supabase.from("settings").select("weekly_goal").maybeSingle(),
+    supabase.from("settings").select("weekly_goal, placement_deadline").maybeSingle(),
     supabase.from("saved_jobs").select("id, company, position, closes_on, created_at"),
   ]);
   const error = applicationsError ?? settings.error ?? saved.error;
@@ -25,6 +25,7 @@ export default async function DashboardPage() {
       rows={data ?? []}
       savedJobs={saved.data ?? []}
       goal={settings.data?.weekly_goal ?? null}
+      deadline={settings.data?.placement_deadline ?? null}
       serverToday={new Date().toISOString().slice(0, 10)}
     />
   );

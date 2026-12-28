@@ -2,17 +2,22 @@
 
 import { useActionState, useState } from "react";
 import { formatDate } from "@/lib/dates";
-import { MAX_GOAL, thisWeek } from "@/lib/goal";
+import { MAX_GOAL, parseGoal, thisWeek } from "@/lib/goal";
+import { useSaved } from "@/lib/use-saved";
 import { saveGoal } from "./actions";
 
 type Props = { goal: number | null; dates: string[]; today: string };
 
-export function WeeklyGoal({ goal, dates, today }: Props) {
+export function WeeklyGoal({ goal: fromPage, dates, today }: Props) {
+  const [goal, setGoal] = useSaved(fromPage);
   const [editing, setEditing] = useState(false);
   const [state, action, pending] = useActionState(
     async (_previous: { message?: string }, form: FormData) => {
       const result = await saveGoal(form);
-      if (!result.message) setEditing(false);
+      if (!result.message) {
+        setGoal(parseGoal(form.get("goal")));
+        setEditing(false);
+      }
       return result;
     },
     {},
@@ -20,7 +25,7 @@ export function WeeklyGoal({ goal, dates, today }: Props) {
   const { sent, sunday } = thisWeek(dates, today);
 
   return (
-    <section className="mt-10">
+    <section>
       <h2 className="text-2xl font-extrabold">This week</h2>
       {goal !== null && !editing ? (
         <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1">

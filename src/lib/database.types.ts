@@ -2,6 +2,8 @@
 // error in the editor. Taken from Supabase's generated types; update this file
 // whenever a migration changes the tables.
 
+import type { Check } from "./checks";
+
 export type ApplicationStatus = "no_response" | "got_response" | "declined" | "accepted";
 export type WorkType = "on_site" | "hybrid" | "remote";
 
@@ -22,6 +24,7 @@ type ApplicationRow = {
   interview_date: string | null;
   follow_up_date: string | null;
   notes: string | null;
+  checks: Check[];
   created_at: string;
   updated_at: string;
 };
@@ -49,10 +52,15 @@ export type SavedJobRow = {
   position: string;
   job_link: string | null;
   closes_on: string | null;
+  checks: Check[];
   created_at: string;
 };
 
-type SettingsRow = { user_id: string; weekly_goal: number | null };
+type SettingsRow = {
+  user_id: string;
+  weekly_goal: number | null;
+  placement_deadline: string | null;
+};
 
 export type Invite = {
   created_at: string;

@@ -4,10 +4,11 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { PageBody, PageHeader } from "@/components/page-header";
 import { isId } from "@/lib/applications";
 import { requireUser } from "@/lib/auth";
+import { Checks } from "../../checks";
 import { deleteJob } from "../actions";
 import { JobForm } from "../job-form";
 
-export const metadata: Metadata = { title: "Edit saved internship" };
+export const metadata: Metadata = { title: "Saved internship" };
 
 export default async function EditJobPage({ params }: PageProps<"/applications/to-apply/[id]">) {
   const { id } = await params;
@@ -15,7 +16,7 @@ export default async function EditJobPage({ params }: PageProps<"/applications/t
   if (!isId(id)) notFound();
   const { data: job, error } = await supabase
     .from("saved_jobs")
-    .select("company, position, closes_on, job_link")
+    .select("company, position, closes_on, job_link, checks")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error("Could not load the saved internship", { cause: error });
@@ -23,11 +24,20 @@ export default async function EditJobPage({ params }: PageProps<"/applications/t
 
   return (
     <>
-      <PageHeader title={`Edit ${job.company}`} />
+      <PageHeader title={job.company}>
+        <p className="mt-2 text-xl wrap-anywhere">{job.position}</p>
+      </PageHeader>
       <PageBody>
+        <Checks target="saved_jobs" id={id} checks={job.checks} before="applying" />
+        <h2 className="mt-12 mb-3 text-xl font-extrabold">Details</h2>
         <JobForm
           id={id}
-          saved={{ ...job, closes_on: job.closes_on ?? "", job_link: job.job_link ?? "" }}
+          saved={{
+            company: job.company,
+            position: job.position,
+            closes_on: job.closes_on ?? "",
+            job_link: job.job_link ?? "",
+          }}
           submitLabel="Save changes"
         />
         <section className="mt-12">
