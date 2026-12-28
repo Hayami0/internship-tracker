@@ -21,3 +21,15 @@ A private website for tracking internship applications. One owner, no sign-up.
 `supabase/tests/security.sql` tests the database rules. Paste it into the
 Supabase SQL Editor. It undoes its own changes and must end with
 "all security tests passed".
+
+## The live website
+
+- Address: https://internship-tracker-navy-pi.vercel.app
+- Hosted by Vercel (free Hobby plan) in Singapore, near the database.
+- Every push to `main` puts a new version online by itself, so run the checks
+  above first. If a version is broken, Vercel's Deployments page can put the
+  previous one back.
+- Three settings live in Vercel, for Production only: the two values from
+  `.env.example`, and `CRON_SECRET`, a long random password for the daily job.
+- `vercel.json` plans the daily job. It lowers the chance that Supabase pauses
+  the database, but does not guarantee it.
