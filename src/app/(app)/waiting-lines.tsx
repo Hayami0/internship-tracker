@@ -74,7 +74,7 @@ function Track({ line, axis, today }: { line: Line; axis: Axis; today: number })
   return (
     <div aria-hidden="true" className="relative col-span-2 min-h-8 md:col-span-1">
       <span className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-ink" style={{ left: `${today}%` }} />
-      <div className="absolute inset-x-0 top-1/2 h-8 -translate-y-1/2">
+      <div className="absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 forced-color-adjust-none motion-safe:animate-draw">
         <span
           className={`absolute top-[11px] h-2.5 ${colour}`}
           style={{ left: `${start}%`, width: `${end - start}%` }}

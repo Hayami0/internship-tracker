@@ -136,9 +136,9 @@ export function ApplicationList({ rows }: { rows: ListRow[] }) {
           {shown.map((a) => (
             <li
               key={a.id}
-              className="relative grid gap-x-6 gap-y-3 py-4 md:grid-cols-[minmax(0,1fr)_9rem_12rem] md:items-center"
+              className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-4 md:gap-x-6 md:grid-cols-[minmax(0,1fr)_9rem_12rem]"
             >
-              <div className="min-w-0">
+              <div className="col-span-2 min-w-0 md:col-span-1">
                 {/* The link's ::after covers the row, so the whole row can be tapped. */}
                 <Link
                   href={`/applications/${a.id}`}

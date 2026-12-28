@@ -8,7 +8,7 @@ const PAGES = [
 
 type Props = {
   active?: (typeof PAGES)[number]["name"];
-  title: string;
+  title?: string; // left out only while loading
   children?: React.ReactNode;
 };
 
@@ -16,10 +16,10 @@ type Props = {
 // stations on a line, and the station you are at is filled in.
 export function PageHeader({ active, title, children }: Props) {
   return (
-    <header className="bg-brand px-5 pt-5 pb-9 text-white md:px-14">
+    <header className="bg-brand px-5 pt-5 pb-7 text-white md:pb-9 md:px-14">
       <div className="mx-auto max-w-6xl">
-        <div className="flex items-start justify-between gap-4">
-          <nav aria-label="Main" className="relative flex gap-7 md:gap-14">
+        <div className="flex items-start justify-between gap-3">
+          <nav aria-label="Main" className="relative flex gap-4 min-[380px]:gap-7 md:gap-14">
             <span aria-hidden="true" className="absolute top-[13px] right-0 left-1 h-1 bg-white" />
             {PAGES.map((page) => (
               <Link
@@ -39,15 +39,19 @@ export function PageHeader({ active, title, children }: Props) {
           <form action={logOut}>
             <button
               type="submit"
-              className="min-h-11 rounded-full border-2 border-white px-4 pt-1 font-bold whitespace-nowrap md:px-5"
+              className="min-h-11 rounded-full border-2 border-white px-3 pt-1 font-bold whitespace-nowrap min-[380px]:px-4 md:px-5"
             >
               Log out
             </button>
           </form>
         </div>
-        <h1 className="mt-9 max-w-[24ch] text-4xl leading-[1.05] font-extrabold text-balance wrap-anywhere md:text-5xl">
-          {title}
-        </h1>
+        {title ? (
+          <h1 className="mt-7 max-w-[24ch] text-4xl leading-[1.05] font-extrabold text-balance wrap-anywhere md:mt-9 md:text-5xl">
+            {title}
+          </h1>
+        ) : (
+          <div className="mt-7 h-10 md:mt-9 md:h-12" />
+        )}
         {children}
       </div>
     </header>
@@ -66,7 +70,7 @@ export function AddLink() {
   return (
     <Link
       href="/applications/new"
-      className="mt-6 inline-flex min-h-12 items-center rounded-full bg-white px-6 pt-1 font-bold text-brand"
+      className="mt-5 inline-flex min-h-12 items-center rounded-full bg-white px-6 pt-1 font-bold text-brand"
     >
       Add application
     </Link>

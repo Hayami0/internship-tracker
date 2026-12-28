@@ -44,7 +44,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 w-full rounded-full bg-brand px-6 pt-1 font-bold text-white disabled:opacity-70"
+        className="min-h-12 w-full rounded-full bg-action px-6 pt-1 font-bold text-white disabled:opacity-70"
       >
         {pending ? "Logging in…" : "Log in"}
       </button>

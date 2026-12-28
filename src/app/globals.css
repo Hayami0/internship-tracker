@@ -1,34 +1,30 @@
 @import "tailwindcss";
 
-/* The colours of the "Waiting line" design. Change them here only. */
+/* The colours of the "Waiting line" design. Change them here only.
+   light-dark(a, b) uses "a" in light mode and "b" in dark mode. */
 :root {
   color-scheme: light dark;
-  --paper: #ffffff;
-  --ink: #1e1428;
-  --muted: #5e5569;
-  --line: #8d8398;
+  --paper: light-dark(#ffffff, #1a1024);
+  --ink: light-dark(#1e1428, #f5eefb);
+  --muted: light-dark(#5e5569, #bfb0cc);
+  --line: light-dark(#8d8398, #85749a);
   --brand: #5a2a82;
-  --brand-text: #5a2a82;
-  --danger: #b3261e;
-  --no-response: #c25700;
-  --got-response: #0a66b7;
-  --declined: #6c7280;
-  --accepted: #00794f;
+  /* Buttons: lighter in the dark, so they stand out from the page. */
+  --action: light-dark(#5a2a82, #8a52bd);
+  --brand-text: light-dark(#5a2a82, #cfa8f0);
+  --danger: light-dark(#b3261e, #ffb4ab);
+  --no-response: light-dark(#bf5500, #ffa552);
+  --got-response: light-dark(#0a66b7, #6fb9ff);
+  --declined: light-dark(#6c7280, #a9afbc);
+  --accepted: light-dark(#00794f, #55d3a0);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1a1024;
-    --ink: #f5eefb;
-    --muted: #bfb0cc;
-    --line: #85749a;
-    --brand-text: #cfa8f0;
-    --danger: #ffb4ab;
-    --no-response: #ffa552;
-    --got-response: #6fb9ff;
-    --declined: #a9afbc;
-    --accepted: #55d3a0;
-  }
+/* A choice made in the footer wins over the device's setting. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -37,6 +33,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-brand: var(--brand);
+  --color-action: var(--action);
   --color-brand-text: var(--brand-text);
   --color-danger: var(--danger);
   --color-no-response: var(--no-response);
@@ -44,6 +41,24 @@
   --color-declined: var(--declined);
   --color-accepted: var(--accepted);
   --font-sans: var(--font-overpass), system-ui, sans-serif;
+
+  --animate-late: late 0.2s 0.25s ease-out both;
+  @keyframes late {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* The lines on the dashboard are drawn from left to right, once. */
+  --animate-draw: draw 0.7s ease-out both;
+  @keyframes draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
 }
 
 body {

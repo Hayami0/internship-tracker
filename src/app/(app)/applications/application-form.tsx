@@ -119,7 +119,7 @@ export function ApplicationForm({ save, saved, submitLabel, cancelHref }: Props)
           <button
             type="submit"
             disabled={pending}
-            className="min-h-12 rounded-full bg-brand px-8 pt-1 font-bold text-white disabled:opacity-70"
+            className="min-h-12 rounded-full bg-action px-8 pt-1 font-bold text-white disabled:opacity-70"
           >
             {pending ? "Saving…" : submitLabel}
           </button>

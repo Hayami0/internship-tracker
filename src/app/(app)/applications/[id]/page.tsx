@@ -57,7 +57,7 @@ export default async function ApplicationPage({ params }: PageProps<"/applicatio
           <div className="flex flex-wrap gap-3">
             <Link
               href={`/applications/${a.id}/edit`}
-              className="inline-flex min-h-12 items-center rounded-full bg-brand px-8 pt-1 font-bold text-white"
+              className="inline-flex min-h-12 items-center rounded-full bg-action px-8 pt-1 font-bold text-white"
             >
               Edit
             </Link>

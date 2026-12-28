@@ -28,7 +28,7 @@ export function StatusIcon({ status, className = "size-6" }: Props & { className
   return (
     <span
       aria-hidden="true"
-      className={`flex flex-none items-center justify-center rounded-full text-paper ${STATUS_COLOURS[status]} ${className}`}
+      className={`flex flex-none items-center justify-center rounded-full text-paper forced-color-adjust-none ${STATUS_COLOURS[status]} ${className}`}
     >
       <svg
         viewBox="0 0 16 16"

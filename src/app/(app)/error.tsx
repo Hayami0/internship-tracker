@@ -15,7 +15,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
       <button
         type="button"
         onClick={() => retry()}
-        className="mt-6 min-h-12 rounded-full bg-brand px-8 pt-1 font-bold text-white"
+        className="mt-6 min-h-12 rounded-full bg-action px-8 pt-1 font-bold text-white"
       >
         Try again
       </button>
