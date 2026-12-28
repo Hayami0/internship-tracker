@@ -3,3 +3,9 @@
 export function isPublicPath(pathname: string): boolean {
   return pathname === "/login";
 }
+
+// The daily job is called by Vercel, which cannot log in. It checks its own
+// secret instead, in src/app/api/keep-alive/route.ts.
+export function hasOwnLock(pathname: string): boolean {
+  return pathname === "/api/keep-alive";
+}

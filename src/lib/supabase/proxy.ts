@@ -1,20 +1,37 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { contentSecurityPolicy } from "../csp";
 import { supabaseEnv } from "../env";
-import { isPublicPath } from "../routes";
+import { hasOwnLock, isPublicPath } from "../routes";
+import { loginCookie } from "./cookies";
 
 // Runs before every page. It refreshes the login, then decides whether the
 // visitor may continue.
 export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  if (hasOwnLock(request.nextUrl.pathname)) return NextResponse.next();
+
+  // Next.js reads the policy from the request and puts the code on its scripts.
+  const policy = contentSecurityPolicy(
+    Buffer.from(crypto.randomUUID()).toString("base64"),
+    process.env.NODE_ENV === "development",
+  );
+  request.headers.set("Content-Security-Policy", policy);
+  const proceed = () => {
+    const next = NextResponse.next({ request });
+    next.headers.set("Content-Security-Policy", policy);
+    return next;
+  };
+
+  let response = proceed();
   const { url, key } = supabaseEnv();
 
   const supabase = createServerClient(url, key, {
+    cookieOptions: loginCookie,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {
         for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
+        response = proceed();
         for (const { name, value, options } of cookiesToSet) {
           response.cookies.set(name, value, options);
         }

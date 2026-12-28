@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Database } from "../database.types";
 import { supabaseEnv } from "../env";
+import { loginCookie } from "./cookies";
 
 // Connects a page or action to Supabase as the person who is logged in.
 // Make a new one for every request, so two visitors never share a login.
@@ -11,6 +12,7 @@ export async function createClient() {
   const { url, key } = supabaseEnv();
 
   return createServerClient<Database>(url, key, {
+    cookieOptions: loginCookie,
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {

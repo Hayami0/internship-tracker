@@ -93,6 +93,7 @@ begin
     insert into public.applications (company, position, date_applied) values ('x', 'x', '2026-12-01');
     raise exception 'FAILED: visitor could add a row';
   exception when insufficient_privilege then null; end;
+  assert public.keep_alive() = now(), 'the daily job can ask for the time, and only that';
 end $$;
 
 -- ===== Deleting also removes the history =====

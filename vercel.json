@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "schedules": {
+    "keep-alive": {
+      "schedule": "17 3 * * *",
+      "path": "/api/keep-alive",
+      "requestMethod": "GET"
+    }
+  }
+}

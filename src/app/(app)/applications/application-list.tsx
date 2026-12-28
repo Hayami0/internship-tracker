@@ -125,6 +125,13 @@ export function ApplicationList({ rows }: { rows: ListRow[] }) {
             Show all
           </button>
         )}
+        {/* A plain link, because this is a file and not a page. */}
+        <a
+          href="/export"
+          className="inline-flex min-h-11 items-center font-bold text-brand-text underline sm:ml-auto"
+        >
+          Download all as CSV
+        </a>
       </div>
 
       {shown.length === 0 ? (

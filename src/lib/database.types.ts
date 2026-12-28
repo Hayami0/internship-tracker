@@ -61,7 +61,7 @@ export type Database = {
       };
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: { keep_alive: { Args: never; Returns: string } };
     Enums: { application_status: ApplicationStatus; work_type: WorkType };
     CompositeTypes: Record<never, never>;
   };
