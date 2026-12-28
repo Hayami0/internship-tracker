@@ -12,7 +12,7 @@ export async function GET() {
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from("applications")
-      .select("*, status_history(status, changed_at), follow_ups(sent_on)")
+      .select("*, status_history(status, changed_at), follow_ups(sent_on), interview_notes(held_on, questions, answers, improve)")
       .order("date_applied", { ascending: false })
       .order("id")
       .range(from, from + PAGE - 1);

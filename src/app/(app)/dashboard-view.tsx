@@ -46,7 +46,13 @@ export function DashboardView({ rows, savedJobs, goal, deadline, serverToday }: 
         ) : (
           <>
             <Numbers dashboard={dashboard} />
-            <div className="mt-10 grid gap-x-12 gap-y-10 lg:grid-cols-2">
+            <Link
+              href="/what-works"
+              className="mt-4 inline-flex min-h-11 items-center pt-1 font-bold text-brand-text underline"
+            >
+              See what works for me
+            </Link>
+            <div className="mt-6 grid gap-x-12 gap-y-10 lg:grid-cols-2">
               <WeeklyGoal goal={goal} dates={rows.map((row) => row.date_applied)} today={today} />
               <PlacementDeadline deadline={deadline} today={today} />
             </div>

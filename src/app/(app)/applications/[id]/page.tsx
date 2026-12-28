@@ -8,6 +8,7 @@ import { getApplication } from "@/lib/get-application";
 import { Checks } from "../checks";
 import { DeleteButton } from "./delete-button";
 import { FollowUp } from "./follow-up";
+import { InterviewNotes } from "./interview-notes";
 import { StatusHistory } from "./status-history";
 
 export const metadata: Metadata = { title: "Application" };
@@ -100,6 +101,10 @@ export default async function ApplicationPage({
             <h2 className="text-xl font-extrabold">Notes</h2>
             <p className="mt-2 text-lg wrap-anywhere whitespace-pre-wrap">{a.notes}</p>
           </section>
+        )}
+        {/* Without a reply or an interview date there is nothing to write yet. */}
+        {(a.status !== "no_response" || a.interview_date || a.interview_notes.length > 0) && (
+          <InterviewNotes id={a.id} notes={a.interview_notes} />
         )}
         <StatusHistory changes={a.status_history} serverToday={serverToday} />
       </PageBody>

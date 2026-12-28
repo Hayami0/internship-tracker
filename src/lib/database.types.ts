@@ -56,6 +56,17 @@ export type SavedJobRow = {
   created_at: string;
 };
 
+export type InterviewNoteRow = {
+  id: string;
+  application_id: string;
+  user_id: string;
+  held_on: string;
+  questions: string | null;
+  answers: string | null;
+  improve: string | null;
+  created_at: string;
+};
+
 type SettingsRow = {
   user_id: string;
   weekly_goal: number | null;
@@ -101,6 +112,20 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "follow_ups_application_id_fkey";
+            columns: ["application_id"];
+            isOneToOne: false;
+            referencedRelation: "applications";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      interview_notes: {
+        Row: InterviewNoteRow;
+        Insert: Partial<InterviewNoteRow> & Pick<InterviewNoteRow, "application_id" | "held_on">;
+        Update: Partial<InterviewNoteRow>;
+        Relationships: [
+          {
+            foreignKeyName: "interview_notes_application_id_fkey";
             columns: ["application_id"];
             isOneToOne: false;
             referencedRelation: "applications";

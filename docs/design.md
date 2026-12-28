@@ -46,7 +46,7 @@ protects the data.
 
 ## 4. Database design
 
-A **table** is like one spreadsheet tab. We need five.
+A **table** is like one spreadsheet tab. We need six.
 
 ### `applications`: one row per internship
 
@@ -107,6 +107,12 @@ A list with the names of the ticked boxes, such as `{ssm,phone}`. The database
 accepts only the ten known names, and never `no_payment` together with
 `payment_asked`. The names are explained in `src/lib/checks.ts`.
 
+### `interview_notes` (Milestone 10)
+
+`id`, `application_id`, `user_id`, `held_on`, `questions`, `answers`, `improve`,
+`created_at`. One row per interview, and at least one of the three texts must be
+filled in. Deleted together with the application.
+
 ### Security rules
 
 - Row Level Security is on for every table.
@@ -114,6 +120,8 @@ accepts only the ten known names, and never `no_payment` together with
   where `user_id` is their own ID.
 - `status_history`: the owner can only read it. Only the trigger writes.
 - `saved_jobs`: view, add, edit and delete your own.
+- `interview_notes`: view, add, edit and delete your own, and only on your own
+  applications.
 - `follow_ups`: view, add and delete your own. `settings`: view, add and edit
   your own.
 - Visitors who are not logged in get no access to any table.
@@ -140,6 +148,8 @@ accepts only the ten known names, and never `no_payment` together with
   - its follow-up date is today or earlier, no follow-up was sent since, and it is
     not Declined or Accepted
   - its interview date is today or later, and it is not Declined or Accepted
+- **What works for me** uses the same meaning of a reply. It shows a percentage
+  only from 5 applications, always with the number of applications beside it.
 - These are calculated each time, not stored, so they cannot become outdated.
 - "Today" is the date on the device being used.
 - On the dashboard, a line ends on the day the status last changed here. If an
@@ -159,6 +169,8 @@ accepts only the ten known names, and never `no_payment` together with
 | Add | `/applications/new` | Form; only 3 things to fill in, status is preset |
 | Details | `/applications/[id]` | Everything, status history, delete |
 | Edit | `/applications/[id]/edit` | Same form, filled in |
+| Interview notes | `/applications/[id]/interviews/new` | Questions, answers, what to improve. Editing is at `/interviews/[noteId]` |
+| What works | `/what-works` | Reply rates by source, position and location |
 | Profile | `/profile` | Documents, and invite codes for the owner |
 | CSV export | `/export` | Downloads the backup, login required |
 | CSV export | `/export/to-apply` | The same for the to-apply list |

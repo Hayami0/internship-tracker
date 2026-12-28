@@ -324,6 +324,79 @@ end $$;
 
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
 
+-- ===== Interview notes =====
+set local role authenticated;
+insert into public.applications (id, company, position, date_applied) values
+  ('00000000-0000-4000-8000-0000000000d2', 'Theirs', 'Intern', current_date);
+insert into public.interview_notes (application_id, held_on, questions) values
+  ('00000000-0000-4000-8000-0000000000d2', current_date, 'x');
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+insert into public.applications (id, company, position, date_applied) values
+  ('00000000-0000-4000-8000-0000000000d1', 'Mine', 'Intern', current_date);
+insert into public.interview_notes (application_id, held_on, questions) values
+  ('00000000-0000-4000-8000-0000000000d1', current_date, 'Why us?');
+
+do $$
+begin
+  begin
+    insert into public.interview_notes (application_id, held_on, questions)
+    values ('00000000-0000-4000-8000-0000000000d1', current_date, E' \n ');
+    raise exception 'FAILED: an empty note was accepted';
+  exception when check_violation then null; end;
+  begin
+    update public.interview_notes set answers = repeat('x', 5001);
+    raise exception 'FAILED: a too long answer was accepted';
+  exception when check_violation then null; end;
+  begin
+    update public.interview_notes set user_id = '00000000-0000-4000-8000-00000000000b';
+    raise exception 'FAILED: gave notes to someone else';
+  exception when insufficient_privilege then null; end;
+  update public.interview_notes set improve = 'Slow down';
+  assert found, 'the owner can edit notes';
+end $$;
+
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
+do $$
+declare n int;
+begin
+  assert (select count(*) from public.interview_notes) = 1, 'everyone sees only their own notes';
+  begin
+    insert into public.interview_notes (application_id, held_on, questions)
+    values ('00000000-0000-4000-8000-0000000000d1', current_date, 'x');
+    raise exception 'FAILED: added notes to another person''s application';
+  exception when insufficient_privilege then null; end;
+  begin
+    update public.interview_notes set application_id = '00000000-0000-4000-8000-0000000000d1';
+    raise exception 'FAILED: moved notes to another person''s application';
+  exception when insufficient_privilege then null; end;
+  update public.interview_notes set improve = 'x'
+  where application_id = '00000000-0000-4000-8000-0000000000d1';
+  get diagnostics n = row_count;
+  assert n = 0, 'another person must not edit notes';
+  delete from public.interview_notes where application_id = '00000000-0000-4000-8000-0000000000d1';
+  get diagnostics n = row_count;
+  assert n = 0, 'nor delete them';
+end $$;
+
+set local role anon;
+do $$
+begin
+  begin
+    perform 1 from public.interview_notes;
+    raise exception 'FAILED: visitor could read notes';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+do $$
+begin
+  assert (select improve = 'Slow down' from public.interview_notes), 'the notes are unchanged';
+  delete from public.applications;
+  assert (select count(*) from public.interview_notes) = 0, 'notes are deleted with the application';
+end $$;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
+
 -- ===== Invite codes =====
 do $$
 begin

@@ -1,10 +1,12 @@
 import { STATUS_LABELS, WORK_TYPE_LABELS, type Application } from "./applications";
 import { describeChecks } from "./checks";
+import { describeNotes, type NoteInput } from "./interview-notes";
 import type { ApplicationStatus, SavedJobRow } from "./database.types";
 
 export type ExportRow = Application & {
   status_history: { status: ApplicationStatus; changed_at: string }[];
   follow_ups: { sent_on: string }[];
+  interview_notes: NoteInput[];
 };
 
 type Columns<Row> = [heading: string, value: (row: Row) => string | null][];
@@ -27,6 +29,7 @@ const COLUMNS: Columns<ExportRow> = [
   ["Status history (UTC)", (row) => describeHistory(row.status_history)],
   ["Follow-ups sent", (row) => row.follow_ups.map((f) => f.sent_on).sort().join("; ")],
   ["Checks", (row) => describeChecks(row.checks)],
+  ["Interview notes", (row) => describeNotes(row.interview_notes)],
 ];
 
 const SAVED_COLUMNS: Columns<SavedJobRow> = [

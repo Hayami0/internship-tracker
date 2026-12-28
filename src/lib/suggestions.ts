@@ -1,4 +1,4 @@
-// Ideas shown under three boxes of the form. You can always type something else.
+// Ideas shown under four boxes of the form. You can always type something else.
 // Add or remove lines here to change the lists.
 
 // Each company had a software or IT internship page for Malaysia when this list
@@ -88,6 +88,25 @@ export const LOCATIONS = [
   "Kuching, Sarawak",
   "Miri, Sarawak",
   "Labuan",
+];
+
+// Using the same words each time makes the "What works for me" page useful.
+export const SOURCES = [
+  "LinkedIn",
+  "JobStreet",
+  "Indeed",
+  "Hiredly",
+  "Glints",
+  "MyNext",
+  "MYFutureJobs",
+  "Company website",
+  "I emailed the company",
+  "University",
+  "Career fair",
+  "Lecturer",
+  "Friend or family",
+  "Instagram",
+  "Telegram",
 ];
 
 // Keeps the ideas that contain every word typed, in any order.

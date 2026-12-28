@@ -2,7 +2,7 @@ import { SuggestInput } from "./suggest-input";
 
 // The fields used by the application form and the "To apply" form.
 
-export const box =
+const box =
   "mt-1 block min-h-12 w-full rounded-lg border-2 border-line bg-paper px-3 py-2.5 text-base text-ink focus-visible:border-brand-text aria-invalid:border-danger";
 
 export const PICK_OR_TYPE = "Pick one or type your own";
@@ -65,6 +65,32 @@ export function TextField<Name extends string>({
   );
 }
 
+export function TextAreaField<Name extends string>({
+  name,
+  label,
+  values,
+  errors,
+  rows,
+}: FieldProps<Name> & { rows: number }) {
+  return (
+    <div>
+      <label htmlFor={name} className="font-bold">
+        {label}
+      </label>
+      <textarea
+        id={name}
+        name={name}
+        rows={rows}
+        defaultValue={values[name]}
+        aria-invalid={errors[name] ? true : undefined}
+        aria-describedby={errors[name] ? `${name}-error` : undefined}
+        className={box}
+      />
+      <FieldError name={name} errors={errors} />
+    </div>
+  );
+}
+
 export function SelectField<Name extends string>({
   name,
   label,
@@ -99,7 +125,7 @@ export function SelectField<Name extends string>({
   );
 }
 
-export function FieldError<Name extends string>({
+function FieldError<Name extends string>({
   name,
   errors,
 }: Pick<FieldProps<Name>, "name" | "errors">) {

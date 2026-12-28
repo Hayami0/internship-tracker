@@ -2,10 +2,10 @@
 
 import { useActionState, useSyncExternalStore } from "react";
 import { EntryForm } from "@/components/entry-form";
-import { box, FieldError, PICK_OR_TYPE, SelectField, TextField } from "@/components/fields";
+import { PICK_OR_TYPE, SelectField, TextAreaField, TextField } from "@/components/fields";
 import { STATUS_LABELS, WORK_TYPE_LABELS, type FormValues } from "@/lib/applications";
 import { localToday } from "@/lib/dates";
-import { COMPANIES, LOCATIONS, POSITIONS } from "@/lib/suggestions";
+import { COMPANIES, LOCATIONS, POSITIONS, SOURCES } from "@/lib/suggestions";
 import type { FormState } from "./actions";
 
 const noSubscription = () => () => {};
@@ -79,7 +79,13 @@ export function ApplicationForm({ save, saved, submitLabel, cancelHref }: Props)
           emptyLabel="Not sure yet"
         />
         <TextField {...shared} name="allowance" label="Allowance" hint="For example RM1,200/month" />
-        <TextField {...shared} name="source" label="Where you found it" />
+        <TextField
+          {...shared}
+          name="source"
+          label="Where you found it"
+          hint={PICK_OR_TYPE}
+          ideas={SOURCES}
+        />
         <div className="md:col-span-2">
           <TextField {...shared} name="job_link" label="Job link" inputMode="url" />
         </div>
@@ -91,19 +97,7 @@ export function ApplicationForm({ save, saved, submitLabel, cancelHref }: Props)
         <TextField {...shared} name="contact_name" label="Contact name" />
         <TextField {...shared} name="contact_email" label="Contact email" inputMode="email" />
         <div className="md:col-span-2">
-          <label htmlFor="notes" className="font-bold">
-            Notes
-          </label>
-          <textarea
-            id="notes"
-            name="notes"
-            rows={6}
-            defaultValue={values.notes}
-            aria-invalid={state.errors?.notes ? true : undefined}
-            aria-describedby={state.errors?.notes ? "notes-error" : undefined}
-            className={box}
-          />
-          <FieldError name="notes" errors={shared.errors} />
+          <TextAreaField {...shared} name="notes" label="Notes" rows={6} />
         </div>
       </Section>
     </EntryForm>
