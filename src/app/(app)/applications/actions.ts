@@ -11,6 +11,7 @@ import {
   type FormValues,
 } from "@/lib/applications";
 import { requireUser } from "@/lib/auth";
+import { isRealDate } from "@/lib/dates";
 
 // What the form needs to show itself again after a mistake. "attempt" goes up
 // each time, so the form can tell a new answer from an old one.
@@ -93,6 +94,42 @@ export async function changeStatus(id: string, form: FormData): Promise<{ messag
   }
   if (data.length === 0) return { message: GONE };
 
+  revalidatePath("/", "layout");
+  return {};
+}
+
+// The database checks the rules again, and answers with one of these words.
+const FOLLOW_UP_ERRORS: Record<string, string> = {
+  follow_up_limit: "You already saved two follow-ups for this application.",
+  follow_up_too_soon: "You already saved a follow-up in the last 7 days.",
+  follow_up_date: "This date does not fit. Check the date on your device.",
+  follow_up_not_yours: GONE,
+};
+
+export async function saveFollowUp(id: string, sentOn: string): Promise<{ message?: string }> {
+  const { supabase } = await requireUser();
+  if (!isId(id)) return { message: GONE };
+  if (!isRealDate(sentOn)) return { message: FOLLOW_UP_ERRORS.follow_up_date };
+
+  const { error } = await supabase
+    .from("follow_ups")
+    .insert({ application_id: id, sent_on: sentOn });
+  if (error) {
+    console.error("saveFollowUp", error.code, error.message);
+    return { message: FOLLOW_UP_ERRORS[error.message] ?? "Could not save. Try again." };
+  }
+  revalidatePath("/", "layout");
+  return {};
+}
+
+export async function removeFollowUp(followUpId: string): Promise<{ message?: string }> {
+  const { supabase } = await requireUser();
+  if (!isId(followUpId)) return { message: GONE };
+  const { error } = await supabase.from("follow_ups").delete().eq("id", followUpId);
+  if (error) {
+    console.error("removeFollowUp", error.code, error.message);
+    return { message: "Could not undo. Try again." };
+  }
   revalidatePath("/", "layout");
   return {};
 }

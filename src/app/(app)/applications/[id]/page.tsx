@@ -6,14 +6,19 @@ import { WORK_TYPE_LABELS } from "@/lib/applications";
 import { formatDate } from "@/lib/dates";
 import { getApplication } from "@/lib/get-application";
 import { DeleteButton } from "./delete-button";
+import { FollowUp } from "./follow-up";
 import { StatusHistory } from "./status-history";
 
 export const metadata: Metadata = { title: "Application" };
 
 const link = "font-bold text-brand-text underline";
 
-export default async function ApplicationPage({ params }: PageProps<"/applications/[id]">) {
+export default async function ApplicationPage({
+  params,
+  searchParams,
+}: PageProps<"/applications/[id]">) {
   const a = await getApplication((await params).id);
+  const serverToday = new Date().toISOString().slice(0, 10);
 
   // Only fields with something in them are shown.
   const details: [string, React.ReactNode][] = [
@@ -64,6 +69,11 @@ export default async function ApplicationPage({ params }: PageProps<"/applicatio
             <DeleteButton id={a.id} company={a.company} position={a.position} />
           </div>
         </div>
+        <FollowUp
+          application={a}
+          startOpen={(await searchParams).write !== undefined}
+          serverToday={serverToday}
+        />
         <dl className="mt-8 grid gap-x-8 gap-y-5 md:grid-cols-3">
           {details.map(
             ([label, value]) =>
@@ -81,10 +91,7 @@ export default async function ApplicationPage({ params }: PageProps<"/applicatio
             <p className="mt-2 text-lg wrap-anywhere whitespace-pre-wrap">{a.notes}</p>
           </section>
         )}
-        <StatusHistory
-          changes={a.status_history}
-          serverToday={new Date().toISOString().slice(0, 10)}
-        />
+        <StatusHistory changes={a.status_history} serverToday={serverToday} />
       </PageBody>
     </>
   );

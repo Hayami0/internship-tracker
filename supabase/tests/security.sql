@@ -150,6 +150,94 @@ begin
   assert n = 0, 'another person must not take it';
 end $$;
 
+-- ===== Follow-ups and weekly goal =====
+reset role;
+insert into public.applications (id, user_id, company, position, date_applied) values
+  ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-00000000000a', 'A', 'Intern', current_date - 40),
+  ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-00000000000b', 'B', 'Intern', current_date - 40);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+
+create function pg_temp.follow_up(app text, sent date) returns text language plpgsql as $$
+begin
+  insert into public.follow_ups (application_id, sent_on) values (app::uuid, sent);
+  return 'saved';
+exception when others then return sqlerrm;
+end;
+$$;
+
+do $$
+declare
+  mine constant text := '00000000-0000-4000-8000-0000000000a1';
+  theirs constant text := '00000000-0000-4000-8000-0000000000b1';
+begin
+  assert pg_temp.follow_up(theirs, current_date) = 'follow_up_not_yours', 'not for another person''s application';
+  assert pg_temp.follow_up(mine, current_date - 41) = 'follow_up_date', 'not before applying';
+  assert pg_temp.follow_up(mine, current_date + 3) = 'follow_up_date', 'not in the future';
+  assert pg_temp.follow_up(mine, current_date - 10) = 'saved', 'the first one is saved';
+  assert pg_temp.follow_up(mine, current_date - 4) = 'follow_up_too_soon', 'not within 7 days';
+  assert pg_temp.follow_up(mine, current_date - 20) = 'follow_up_too_soon', 'not before the first one';
+  assert pg_temp.follow_up(mine, current_date - 3) = 'saved', 'the second one is saved after 7 days';
+  assert pg_temp.follow_up(mine, current_date + 1) = 'follow_up_limit', 'never a third one';
+  begin
+    insert into public.follow_ups (application_id, user_id, sent_on)
+    values (mine::uuid, '00000000-0000-4000-8000-00000000000b', current_date);
+    raise exception 'FAILED: saved a follow-up for someone else';
+  exception when insufficient_privilege or check_violation then null; end;
+  begin
+    update public.follow_ups set sent_on = current_date;
+    raise exception 'FAILED: a follow-up was edited';
+  exception when insufficient_privilege then null; end;
+
+  insert into public.settings (weekly_goal) values (4);
+  begin
+    update public.settings set weekly_goal = 0;
+    raise exception 'FAILED: a goal of 0 was accepted';
+  exception when check_violation then null; end;
+end $$;
+
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
+do $$
+declare n int;
+begin
+  assert (select count(*) from public.follow_ups) = 0, 'another person must not see follow-ups';
+  assert (select count(*) from public.settings) = 0, 'another person must not see the goal';
+  delete from public.follow_ups;
+  get diagnostics n = row_count;
+  assert n = 0, 'another person must not delete follow-ups';
+  update public.settings set weekly_goal = 1;
+  get diagnostics n = row_count;
+  assert n = 0, 'another person must not change the goal';
+  begin
+    insert into public.settings (user_id, weekly_goal) values ('00000000-0000-4000-8000-00000000000a', 1)
+    on conflict (user_id) do update set weekly_goal = 1;
+    raise exception 'FAILED: changed someone else''s goal';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+set local role anon;
+do $$
+begin
+  begin
+    perform 1 from public.follow_ups;
+    raise exception 'FAILED: visitor could read follow-ups';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform 1 from public.settings;
+    raise exception 'FAILED: visitor could read goals';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+do $$
+begin
+  delete from public.applications;
+  assert (select count(*) from public.follow_ups) = 0, 'follow-ups are deleted with the application';
+end $$;
+
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
+
 -- ===== Invite codes =====
 do $$
 begin

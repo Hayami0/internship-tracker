@@ -20,6 +20,7 @@ const row: ExportRow = {
   notes: "First line\nSecond line 你好",
   created_at: "2026-12-05T03:00:00+00:00",
   updated_at: "2026-12-14T03:00:00+00:00",
+  follow_ups: [{ sent_on: "2026-12-20" }, { sent_on: "2026-12-12" }],
   status_history: [
     { status: "got_response", changed_at: "2026-12-14T03:00:00.123+00:00" },
     { status: "no_response", changed_at: "2026-12-05T03:00:00+00:00" },
@@ -51,10 +52,10 @@ test("one heading line and one line per application", () => {
   expect(csv.startsWith("\uFEFF")).toBe(true);
   const [heading, ...lines] = csv.slice(1).split("\r\n");
   expect(heading).toBe(
-    '"Company","Position","Date applied","Status","Location","Work type","Allowance","Where found","Job link","Contact name","Contact email","Interview date","Follow-up date","Notes","Status history (UTC)"',
+    '"Company","Position","Date applied","Status","Location","Work type","Allowance","Where found","Job link","Contact name","Contact email","Interview date","Follow-up date","Notes","Status history (UTC)","Follow-ups sent"',
   );
   expect(lines).toEqual([
-    '"Kite, ""and"" Co","Intern","2026-12-05","Got Response","","On-site","RM1,200/month","","https://kite.example/jobs","","","2027-01-02","","First line\nSecond line 你好","2026-12-05 03:00 No Response; 2026-12-14 03:00 Got Response"',
+    '"Kite, ""and"" Co","Intern","2026-12-05","Got Response","","On-site","RM1,200/month","","https://kite.example/jobs","","","2027-01-02","","First line\nSecond line 你好","2026-12-05 03:00 No Response; 2026-12-14 03:00 Got Response","2026-12-12; 2026-12-20"',
     "",
   ]);
   expect(csv).not.toContain("owner");

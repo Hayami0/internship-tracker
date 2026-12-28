@@ -56,6 +56,16 @@ export function WaitingLines({ lines, axis, important = false }: Props) {
               {line.notes.map((note) => (
                 <p key={note}>{note}</p>
               ))}
+              {line.writeFollowUp && (
+                // "relative" puts it above the link that covers the whole row.
+                <Link
+                  href={`/applications/${line.id}?write#follow-up`}
+                  aria-label={`Write follow-up to ${line.company}`}
+                  className="relative inline-flex min-h-11 items-center pt-1 text-brand-text underline"
+                >
+                  Write follow-up
+                </Link>
+              )}
             </div>
             <Track line={line} axis={axis} today={today} />
           </li>

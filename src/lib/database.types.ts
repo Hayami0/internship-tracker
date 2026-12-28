@@ -34,6 +34,16 @@ type StatusHistoryRow = {
   changed_at: string;
 };
 
+type FollowUpRow = {
+  id: string;
+  application_id: string;
+  user_id: string;
+  sent_on: string;
+  created_at: string;
+};
+
+type SettingsRow = { user_id: string; weekly_goal: number | null };
+
 export type Invite = {
   created_at: string;
   expires_at: string;
@@ -65,6 +75,26 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      follow_ups: {
+        Row: FollowUpRow;
+        Insert: Pick<FollowUpRow, "application_id" | "sent_on">;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "follow_ups_application_id_fkey";
+            columns: ["application_id"];
+            isOneToOne: false;
+            referencedRelation: "applications";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      settings: {
+        Row: SettingsRow;
+        Insert: Partial<SettingsRow>;
+        Update: Partial<SettingsRow>;
+        Relationships: [];
       };
     };
     Views: Record<never, never>;

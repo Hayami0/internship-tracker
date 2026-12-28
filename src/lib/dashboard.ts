@@ -1,6 +1,7 @@
 import type { ApplicationStatus } from "./database.types";
 import type { Application } from "./applications";
 import { addDays, dateOf, daysBetween } from "./dates";
+import { followUpState, lastFollowUp, MAX_FOLLOW_UPS } from "./follow-up";
 
 // The rules behind the dashboard. Nothing is stored: everything is worked out
 // again from today's date, so it cannot become outdated.
@@ -14,7 +15,10 @@ export type StatusChange = { status: ApplicationStatus; changed_at: string };
 export type DashboardRow = Pick<
   Application,
   "id" | "company" | "position" | "date_applied" | "status" | "interview_date" | "follow_up_date"
-> & { status_history: StatusChange[] }; // oldest first
+> & {
+  status_history: StatusChange[]; // oldest first
+  follow_ups: { sent_on: string }[];
+};
 
 export type Line = {
   id: string;
@@ -25,6 +29,7 @@ export type Line = {
   end: string;
   interview: string | null; // only an interview that is still to come
   notes: string[];
+  writeFollowUp: boolean; // needs attention because nobody replied
 };
 
 export type Dashboard = {
@@ -57,7 +62,10 @@ export function buildDashboard(rows: DashboardRow[], today: string, timeZone: st
       others.push(line);
     } else {
       const { order, headline } = reasons[0];
-      attention.push({ line: { ...line, notes: reasons.map((r) => r.note) }, order, headline });
+      const writeFollowUp =
+        reasons.some((r) => r.order[0] > 0) && followUpState(row, today).step === "ready";
+      const notes = reasons.map((r) => r.note);
+      attention.push({ line: { ...line, notes, writeFollowUp }, order, headline });
     }
   }
   attention.sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1]);
@@ -96,7 +104,9 @@ function findReasons(row: DashboardRow, today: string): Reason[] {
       order: [0, n],
     });
   }
-  if (row.follow_up_date && row.follow_up_date <= today) {
+  // After a follow-up, your follow-up date is done and the wait starts again.
+  const last = lastFollowUp(row);
+  if (row.follow_up_date && row.follow_up_date <= today && !(last && last >= row.follow_up_date)) {
     const late = daysBetween(row.follow_up_date, today);
     reasons.push({
       note: late === 0 ? "Follow up today" : `Follow-up ${days(late)} late`,
@@ -105,7 +115,16 @@ function findReasons(row: DashboardRow, today: string): Reason[] {
     });
   }
   const waiting = daysBetween(row.date_applied, today);
-  if (row.status === "no_response" && waiting > QUIET_AFTER_DAYS) {
+  if (row.status === "no_response" && last) {
+    // After the second one this stays silent: it is time to move on.
+    if (followUpState(row, today).step === "ready") {
+      reasons.push({
+        note: "Follow up once more",
+        headline: `Follow up with ${row.company} once more`,
+        order: [2, -waiting],
+      });
+    }
+  } else if (row.status === "no_response" && waiting > QUIET_AFTER_DAYS) {
     reasons.push({
       note: `Quiet for ${days(waiting)}`,
       headline: `${row.company} has been quiet for ${days(waiting)}`,
@@ -125,10 +144,18 @@ function toLine(row: DashboardRow, today: string, timeZone: string): Line {
   const start = row.date_applied;
   let end = today;
   let note: string;
+  let followUpNote: string | null = null;
 
   if (row.status === "no_response") {
     const waiting = daysBetween(start, today);
     note = waiting > 0 ? `Waiting ${days(waiting)}` : "Sent today";
+    const last = lastFollowUp(row);
+    if (row.follow_ups.length >= MAX_FOLLOW_UPS) {
+      followUpNote = `No reply to ${MAX_FOLLOW_UPS} follow-ups`;
+    } else if (last) {
+      const ago = daysBetween(last, today);
+      followUpNote = ago > 0 ? `Followed up ${days(ago)} ago` : "Followed up today";
+    }
   } else {
     note = ENDED[row.status];
     // With only one history entry, the reply came before the application was
@@ -153,7 +180,8 @@ function toLine(row: DashboardRow, today: string, timeZone: string): Line {
     end: end < start ? start : end,
     interview:
       active && row.interview_date && row.interview_date >= today ? row.interview_date : null,
-    notes: [note],
+    notes: followUpNote ? [note, followUpNote] : [note],
+    writeFollowUp: false,
   };
 }
 

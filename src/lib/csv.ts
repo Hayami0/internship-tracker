@@ -3,6 +3,7 @@ import type { ApplicationStatus } from "./database.types";
 
 export type ExportRow = Application & {
   status_history: { status: ApplicationStatus; changed_at: string }[];
+  follow_ups: { sent_on: string }[];
 };
 
 const COLUMNS: [heading: string, value: (row: ExportRow) => string | null][] = [
@@ -21,6 +22,7 @@ const COLUMNS: [heading: string, value: (row: ExportRow) => string | null][] = [
   ["Follow-up date", (row) => row.follow_up_date],
   ["Notes", (row) => row.notes],
   ["Status history (UTC)", (row) => describeHistory(row.status_history)],
+  ["Follow-ups sent", (row) => row.follow_ups.map((f) => f.sent_on).sort().join("; ")],
 ];
 
 export function applicationsToCsv(rows: ExportRow[]): string {

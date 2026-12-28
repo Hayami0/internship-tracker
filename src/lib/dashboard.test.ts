@@ -14,6 +14,7 @@ function row(change: Partial<DashboardRow>): DashboardRow {
     status,
     interview_date: null,
     follow_up_date: null,
+    follow_ups: [],
     status_history: [{ status, changed_at: "2026-12-20T02:00:00Z" }],
     ...change,
   };
@@ -36,6 +37,43 @@ describe("numbers", () => {
     const d = build(row({}), row({ status: "got_response" }), row({ status: "declined" }));
     expect(d.responseRate).toBe("67%");
     expect(d.counts).toEqual({ no_response: 1, got_response: 1, declined: 1, accepted: 0 });
+  });
+});
+
+describe("follow-ups", () => {
+  const old = { date_applied: "2026-11-20" };
+  const sent = (...dates: string[]) => ({ follow_ups: dates.map((sent_on) => ({ sent_on })) });
+
+  test("a quiet application offers to write one", () => {
+    expect(build(row(old)).attention[0]).toMatchObject({ writeFollowUp: true });
+  });
+
+  test("after sending one, it is left alone for 7 days", () => {
+    const d = build(row({ ...old, ...sent("2026-12-22"), follow_up_date: "2026-12-20" }));
+    expect(d.attention).toHaveLength(0);
+    expect(d.others[0].notes).toEqual(["Waiting 38 days", "Followed up 6 days ago"]);
+  });
+
+  test("then it asks for one more", () => {
+    const d = build(row({ ...old, ...sent("2026-12-21") }));
+    expect(d.title).toBe("Follow up with Acme once more");
+    expect(d.attention[0]).toMatchObject({ notes: ["Follow up once more"], writeFollowUp: true });
+  });
+
+  test("after two it stops asking", () => {
+    const d = build(row({ ...old, ...sent("2026-12-01", "2026-12-10") }));
+    expect(d.attention).toHaveLength(0);
+    expect(d.others[0].notes).toEqual(["Waiting 38 days", "No reply to 2 follow-ups"]);
+  });
+
+  test("a new follow-up date after the last one still counts", () => {
+    const d = build(row({ ...old, ...sent("2026-12-25"), follow_up_date: today }));
+    expect(d.attention[0]).toMatchObject({ notes: ["Follow up today"], writeFollowUp: false });
+  });
+
+  test("no email is offered once they replied", () => {
+    const d = build(row({ ...replied("2026-12-21T02:00:00Z"), follow_up_date: today }));
+    expect(d.attention[0]).toMatchObject({ notes: ["Follow up today"], writeFollowUp: false });
   });
 });
 

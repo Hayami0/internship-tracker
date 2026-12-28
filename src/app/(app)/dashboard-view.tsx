@@ -8,10 +8,11 @@ import { buildDashboard, type Dashboard, type DashboardRow } from "@/lib/dashboa
 import type { ApplicationStatus } from "@/lib/database.types";
 import { useClock } from "@/lib/use-clock";
 import { WaitingLines } from "./waiting-lines";
+import { WeeklyGoal } from "./weekly-goal";
 
-type Props = { rows: DashboardRow[]; serverToday: string };
+type Props = { rows: DashboardRow[]; goal: number | null; serverToday: string };
 
-export function DashboardView({ rows, serverToday }: Props) {
+export function DashboardView({ rows, goal, serverToday }: Props) {
   const { today, timeZone } = useClock(serverToday);
   const dashboard = buildDashboard(rows, today, timeZone);
   const { attention, others, axis } = dashboard;
@@ -30,6 +31,7 @@ export function DashboardView({ rows, serverToday }: Props) {
         ) : (
           <>
             <Numbers dashboard={dashboard} />
+            <WeeklyGoal goal={goal} dates={rows.map((row) => row.date_applied)} today={today} />
             <section className="mt-10">
               <h2 className="text-2xl font-extrabold">Needs attention</h2>
               {attention.length === 0 ? (

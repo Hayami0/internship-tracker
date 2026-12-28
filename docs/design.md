@@ -46,7 +46,7 @@ protects the data.
 
 ## 4. Database design
 
-A **table** is like one spreadsheet tab. We need two.
+A **table** is like one spreadsheet tab. We need four.
 
 ### `applications`: one row per internship
 
@@ -86,13 +86,22 @@ database writes history itself, using a **trigger** (a small rule that runs
 automatically when a row changes), so the website cannot forget. Deleting an
 application also deletes its history.
 
+### `follow_ups` and `settings` (Milestone 7)
+
+- `follow_ups`: `id`, `application_id`, `user_id`, `sent_on`, `created_at`. One
+  row per follow-up you sent. A trigger refuses a third one, one within 7 days
+  of the last, and one for somebody else's application.
+- `settings`: `user_id`, `weekly_goal` (1 to 50). One row per person.
+
 ### Security rules
 
-- Row Level Security is on for both tables.
+- Row Level Security is on for every table.
 - `applications`: a logged-in user can view, add, edit and delete rows only
   where `user_id` is their own ID.
 - `status_history`: the owner can only read it. Only the trigger writes.
-- Visitors who are not logged in get no access to either table.
+- `follow_ups`: view, add and delete your own. `settings`: view, add and edit
+  your own.
+- Visitors who are not logged in get no access to any table.
 - Registering needs an invite code from the owner (added after launch). The
   database checks the code before it makes an account, so skipping the website
   does not help. Codes are stored as a hash, work once, and last 7 days.
@@ -111,8 +120,10 @@ application also deletes its history.
 - **Response rate** = applications whose status is not No Response, divided by
   all applications. With no applications it shows "-", not 0%.
 - **Needs attention** shows an application when any of these is true:
-  - it is No Response and was sent more than 14 days ago
-  - its follow-up date is today or earlier, and it is not Declined or Accepted
+  - it is No Response, was sent more than 14 days ago, and has no follow-up
+  - it is No Response and its first follow-up was 7 or more days ago
+  - its follow-up date is today or earlier, no follow-up was sent since, and it is
+    not Declined or Accepted
   - its interview date is today or later, and it is not Declined or Accepted
 - These are calculated each time, not stored, so they cannot become outdated.
 - "Today" is the date on the device being used.
@@ -125,12 +136,14 @@ application also deletes its history.
 
 | Page | Address | Purpose |
 |---|---|---|
-| Login | `/login` | The only page visitors can see |
+| Login | `/login` | Visitors can see only this page and Register |
+| Register | `/register` | New account, needs an invite code |
 | Dashboard | `/` | Counts, response rate, needs attention |
 | Applications | `/applications` | Search, filter, sort, quick status change |
 | Add | `/applications/new` | Form; only 3 things to fill in, status is preset |
 | Details | `/applications/[id]` | Everything, status history, delete |
 | Edit | `/applications/[id]/edit` | Same form, filled in |
+| Profile | `/profile` | Documents, and invite codes for the owner |
 | CSV export | `/export` | Downloads the backup, login required |
 | Daily job | `/api/keep-alive` | Called by Vercel once a day |
 
