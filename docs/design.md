@@ -1,6 +1,6 @@
 # Internship tracker: design
 
-Status: waiting for approval (Milestone 1). No code, database or website exists yet.
+Status: approved. Chosen look: design 2, Waiting line.
 
 ## 1. What we are building and why
 
@@ -126,6 +126,7 @@ application also deletes its history.
 | Supabase pauses after a quiet week | A daily job makes a few small queries. This lowers the risk but is **not guaranteed**. A paused project can be resumed for up to 1 year |
 | Data loss: do not rely on automatic backups on the free plan | CSV export button |
 | Someone calls the daily job address | It needs a secret password, and returns no personal data |
+| Someone copies the login cookie from your unlocked device | A copy can keep working for up to about an hour after you log out, because login proofs last that long. Lock your devices |
 | A company name starting with `=` could run as a formula when the CSV is opened in Excel | The export makes such text harmless |
 
 ## 8. Milestones

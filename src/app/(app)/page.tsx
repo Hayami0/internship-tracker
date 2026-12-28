@@ -32,7 +32,8 @@ export default async function DashboardPage() {
           </h1>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl px-5 py-8 md:px-14">
+      <main className="px-5 py-8 md:px-14">
+        <div className="mx-auto max-w-6xl">
         {error ? (
           <p role="alert" className="font-bold text-danger">
             Could not load your applications. Reload the page. If it keeps happening, check that
@@ -44,6 +45,7 @@ export default async function DashboardPage() {
             milestone.
           </p>
         )}
+        </div>
       </main>
     </>
   );
