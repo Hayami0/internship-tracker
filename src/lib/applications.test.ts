@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseApplication, readForm, type FormValues } from "./applications";
+import { isId, parseApplication, readForm, type FormValues } from "./applications";
 
 const now = new Date("2026-12-28T10:00:00Z");
 const good: FormValues = { company: "Acme", position: "Intern", date_applied: "2026-12-01" };
@@ -13,6 +13,12 @@ function dataFor(change: FormValues) {
   if ("errors" in result) throw new Error(JSON.stringify(result.errors));
   return result.data;
 }
+
+test("an ID must have the right shape", () => {
+  expect(isId("0b9f2c1e-5d3a-4c6b-8e7f-112233445566")).toBe(true);
+  expect(isId("new")).toBe(false);
+  expect(isId("0b9f2c1e-5d3a-4c6b-8e7f-112233445566' or 1=1")).toBe(false);
+});
 
 describe("readForm", () => {
   test("removes extra spaces and ignores fields that are not ours", () => {

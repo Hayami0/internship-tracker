@@ -53,6 +53,11 @@ const MAX_LENGTH: Partial<Record<Field, number>> = {
   notes: 10000,
 };
 
+// Checks the shape of an ID from the address bar before asking the database.
+export function isId(value: string): boolean {
+  return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+}
+
 export function readForm(form: FormData): FormValues {
   const values: FormValues = {};
   for (const field of FIELDS) {
@@ -63,6 +68,11 @@ export function readForm(form: FormData): FormValues {
     }
   }
   return values;
+}
+
+// Turns a saved application back into text for the edit form.
+export function toFormValues(application: Application): FormValues {
+  return Object.fromEntries(FIELDS.map((field) => [field, application[field] ?? ""]));
 }
 
 export function parseApplication(
