@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     },
   },
   poweredByHeader: false,
+  // Room for a 4 MB document. The normal limit is 1 MB.
+  experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
   async headers() {
     return [
       {

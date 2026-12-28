@@ -34,6 +34,13 @@ type StatusHistoryRow = {
   changed_at: string;
 };
 
+export type Invite = {
+  created_at: string;
+  expires_at: string;
+  used_at: string | null;
+  used_email: string | null;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -61,7 +68,12 @@ export type Database = {
       };
     };
     Views: Record<never, never>;
-    Functions: { keep_alive: { Args: never; Returns: string } };
+    Functions: {
+      keep_alive: { Args: never; Returns: string };
+      is_owner: { Args: never; Returns: boolean };
+      create_invite: { Args: never; Returns: string };
+      list_invites: { Args: never; Returns: Invite[] };
+    };
     Enums: { application_status: ApplicationStatus; work_type: WorkType };
     CompositeTypes: Record<never, never>;
   };

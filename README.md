@@ -2,7 +2,8 @@
 
 An internship tracker. The repository and web address keep the older name.
 
-A private website for tracking internship applications. One owner, no sign-up.
+A private website for tracking internship applications. People can register only
+with an invite code from the owner, and each person sees only their own list.
 
 - Design and database: `docs/design.md`
 - Build plans: `docs/plans/`
@@ -23,6 +24,22 @@ A private website for tracking internship applications. One owner, no sign-up.
 `supabase/tests/security.sql` tests the database rules. Paste it into the
 Supabase SQL Editor. It undoes its own changes and must end with
 "all security tests passed".
+
+## Invite someone
+
+The owner opens the Profile page and chooses **Make a code**. The code works
+once, for 7 days, on the `/register` page.
+
+This needs three settings in Supabase, under Authentication: the **Before User
+Created** hook set to `public.check_invite` (turn this on first), new sign-ups
+allowed, and email confirmation off. Never turn the hook off while sign-ups are
+allowed, because then anyone could register.
+
+To make an account the owner, run this in the Supabase SQL Editor:
+
+```sql
+insert into private.owners select id from auth.users where email = 'you@example.com';
+```
 
 ## The live website
 

@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
 import { hasOwnLock, isPublicPath } from "./routes";
 
-test("the login page is public", () => {
-  expect(isPublicPath("/login")).toBe(true);
+test.each(["/login", "/register"])("%s is public", (path) => {
+  expect(isPublicPath(path)).toBe(true);
 });
 
-test.each(["/", "/applications", "/export", "/api", "/api/keep-alive", "/login-x", "/login/secret", "/Login", "/unknown"])(
+test.each(["/", "/applications", "/export", "/profile", "/documents/resume", "/api", "/api/keep-alive", "/login-x", "/login/secret", "/Login", "/register/x", "/registered", "/unknown"])(
   "%s is private",
   (path) => {
     expect(isPublicPath(path)).toBe(false);

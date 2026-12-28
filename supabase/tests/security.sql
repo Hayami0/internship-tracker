@@ -94,6 +94,14 @@ begin
     raise exception 'FAILED: visitor could add a row';
   exception when insufficient_privilege then null; end;
   assert public.keep_alive() = now(), 'the daily job can ask for the time, and only that';
+  begin
+    perform public.check_invite('{}');
+    raise exception 'FAILED: visitor could try invite codes directly';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.create_invite();
+    raise exception 'FAILED: visitor could make an invite code';
+  exception when insufficient_privilege then null; end;
 end $$;
 
 -- ===== Deleting also removes the history =====
@@ -109,6 +117,94 @@ begin
   assert n = 0, 'history is deleted with the application';
 end $$;
 
+-- ===== Documents =====
+insert into storage.objects (bucket_id, name) values
+  ('documents', '00000000-0000-4000-8000-00000000000a/resume');
+
+do $$
+begin
+  assert (select count(*) from storage.objects) = 1, 'a person sees their own document';
+  begin
+    insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-00000000000a/film');
+    raise exception 'FAILED: a fifth kind of file was accepted';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-00000000000b/resume');
+    raise exception 'FAILED: added a document for someone else';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+set local role anon;
+do $$ begin
+  assert (select count(*) from storage.objects) = 0, 'a visitor must see no documents';
+end $$;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
+do $$
+declare n int;
+begin
+  assert (select count(*) from storage.objects) = 0, 'another person must not see it';
+  update storage.objects set name = '00000000-0000-4000-8000-00000000000b/resume';
+  get diagnostics n = row_count;
+  assert n = 0, 'another person must not take it';
+end $$;
+
+-- ===== Invite codes =====
+do $$
+begin
+  begin
+    perform public.check_invite('{}');
+    raise exception 'FAILED: logged-in person could try invite codes directly';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.create_invite();
+    raise exception 'FAILED: a person who is not the owner made an invite code';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform 1 from private.invites;
+    raise exception 'FAILED: logged-in person could read invite codes';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into private.owners values ('00000000-0000-4000-8000-00000000000b');
+    raise exception 'FAILED: someone made themselves an owner';
+  exception when insufficient_privilege then null; end;
+  assert not public.is_owner(), 'a normal person is not an owner';
+end $$;
+
 reset role;
+
+create function pg_temp.may_register(details jsonb) returns boolean language sql volatile as $$
+  select public.check_invite(jsonb_build_object('user', jsonb_build_object('email', 'f@test.invalid', 'user_metadata', details))) = '{}'::jsonb;
+$$;
+
+insert into private.owners values ('00000000-0000-4000-8000-00000000000a');
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+
+do $$
+declare code text := public.create_invite(); late text := public.create_invite();
+begin
+  assert code ~ '^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){2}$', 'the code has the expected shape';
+  assert code <> late, 'every code is different';
+  assert not pg_temp.may_register('{}'), 'no code: refused';
+  assert not pg_temp.may_register('{"invite_code": null}'), 'empty code: refused';
+  assert not pg_temp.may_register('{"invite_code": ""}'), 'blank code: refused';
+  assert not pg_temp.may_register('{"invite_code": ["x"]}'), 'strange code: refused';
+  assert not pg_temp.may_register('{"invite_code": "AAAA-AAAA-AAAA"}'), 'wrong code: refused';
+  assert public.check_invite('{}') ? 'error', 'nothing sent: refused';
+  assert public.check_invite(null) ? 'error', 'no event: refused';
+  assert pg_temp.may_register(jsonb_build_object('invite_code', ' ' || lower(replace(code, '-', ' ')))),
+    'a good code works, also in small letters';
+  assert not pg_temp.may_register(jsonb_build_object('invite_code', code)), 'a code works only once';
+  update private.invites set expires_at = now() where code_hash = private.hash_invite(late);
+  assert not pg_temp.may_register(jsonb_build_object('invite_code', late)), 'an old code is refused';
+  assert has_function_privilege('supabase_auth_admin', 'public.check_invite(jsonb)', 'execute'),
+    'Supabase itself may check codes';
+  assert (select count(*) from public.list_invites()) >= 2, 'the owner sees the codes';
+  assert exists (select 1 from public.list_invites() where used_email = 'f@test.invalid'), 'and who used one';
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b"}', true);
+  assert (select count(*) from public.list_invites()) = 0, 'nobody else sees them';
+end $$;
+
 rollback;
 select 'all security tests passed' as result;

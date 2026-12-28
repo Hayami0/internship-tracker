@@ -8,7 +8,7 @@ A private website for one student. It records every internship application and
 shows, within 5 seconds of opening, where they applied, who replied, and who
 needs a follow-up.
 
-**Not building:** multiple users, automatic email reading, AI features, job
+**Not building:** open sign-up, automatic email reading, AI features, job
 scraping, payments.
 
 **It would be a failure if** another person could read the data, if adding an
@@ -93,7 +93,18 @@ application also deletes its history.
   where `user_id` is their own ID.
 - `status_history`: the owner can only read it. Only the trigger writes.
 - Visitors who are not logged in get no access to either table.
-- Public sign-up is off. The owner creates the one account in Supabase.
+- Registering needs an invite code from the owner (added after launch). The
+  database checks the code before it makes an account, so skipping the website
+  does not help. Codes are stored as a hash, work once, and last 7 days.
+- Only people listed in `private.owners` can make codes. The website asks the
+  database (`is_owner`, `create_invite`, `list_invites`), and these three check
+  the owner themselves. Supabase's security advisor points at them for running
+  with extra rights. That is on purpose: the tables behind them stay closed.
+- Documents (added after launch) are in the private storage bucket `documents`,
+  as `<user id>/<kind>`: one resume, cover letter, transcript and placement
+  letter each. A person can only reach files under their own ID. Files are at
+  most 4 MB, checked by their first bytes, and always sent as a download.
+- The person who owns the Supabase project can read everyone's rows and files.
 
 ## 5. Rules for the numbers
 

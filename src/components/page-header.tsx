@@ -5,6 +5,7 @@ import { Logo } from "./logo";
 const PAGES = [
   { name: "Dashboard", href: "/" },
   { name: "Applications", href: "/applications" },
+  { name: "Profile", href: "/profile" },
 ] as const;
 
 type Props = {
@@ -24,7 +25,7 @@ export function PageHeader({ active, title, children }: Props) {
           <Link href="/" aria-label="InternLine home" className="inline-flex min-h-11 items-center">
             <Logo />
           </Link>
-          <nav aria-label="Main" className="relative order-last flex gap-7 md:order-none md:gap-14">
+          <nav aria-label="Main" className="relative order-last flex gap-5 min-[380px]:gap-7 md:order-none md:gap-14">
             <span aria-hidden="true" className="absolute top-[13px] right-0 left-1 h-1 bg-white" />
             {PAGES.map((page) => (
               <Link
